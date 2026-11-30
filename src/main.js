@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261129-survival-phone-layout-v1';
+import Start from './scenes/Start.js?v=20261129-person-d-phone-v1';
 
 console.log('START IMPORTED:', Start);
 

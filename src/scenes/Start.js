@@ -735,7 +735,7 @@ export default class Start extends Phaser.Scene {
         }));
         this.createNextButton(640, 520, 'Start Task', () => {
             this.startFoodCollectionTask();
-        });
+        }, this.phonePortrait ? 240 : 160);
     }
     startFoodCollectionTask() {
         this.enterRecordedScreen('startFoodCollectionTask');
@@ -2160,11 +2160,32 @@ export default class Start extends Phaser.Scene {
             wordWrap: { width: 980 },
             lineSpacing: 6
         }).setOrigin(0.5));
-        this.addQuestionObject(this.createStaticHumanAvatar(535, 375, 'Person C', 0.78, 13382451, 0, false));
-        this.addQuestionObject(this.createStaticHumanAvatar(395, 355, 'Person B', 0.72, 3368652, 0, false));
-        this.drawSmallFire(395, 525, 0.75);
-        this.addQuestionObject(this.createStaticHumanAvatar(240, 390, 'Person A', 0.66, 3381606, 0, false));
-        this.addQuestionObject(this.createPersonDOutstretchedAvatar(1050, 355, 'Person D', 0.66, 9067076));
+        if (this.phonePortrait) {
+            // Spread the three group members across the available space while
+            // leaving Person D separate. Their labels otherwise overlap on phones.
+            [
+                {x: 100, label: 'Person A', scale: 0.66, color: 3381606},
+                {x: 235, label: 'Person B', scale: 0.72, color: 3368652},
+                {x: 370, label: 'Person C', scale: 0.78, color: 13382451}
+            ].forEach(({x, label, scale, color}) => {
+                const person = this.createStaticHumanAvatar(x, 615, label, scale, color, 0, false, 107);
+                person._portraitPositioned = true;
+                person.list.find(child => child.type === 'Text').setFontSize(26);
+                this.addQuestionObject(person);
+            });
+            this.drawSmallFire(400, 480, 0.75);
+            const visitor = this.createPersonDOutstretchedAvatar(600, 615, 'Person D', 0.66, 9067076);
+            visitor._portraitPositioned = true;
+            const visitorLabel = visitor.list.find(child => child.type === 'Text');
+            visitorLabel.setFontSize(26).setY(107);
+            this.addQuestionObject(visitor);
+        } else {
+            this.addQuestionObject(this.createStaticHumanAvatar(535, 375, 'Person C', 0.78, 13382451, 0, false));
+            this.addQuestionObject(this.createStaticHumanAvatar(395, 355, 'Person B', 0.72, 3368652, 0, false));
+            this.drawSmallFire(395, 525, 0.75);
+            this.addQuestionObject(this.createStaticHumanAvatar(240, 390, 'Person A', 0.66, 3381606, 0, false));
+            this.addQuestionObject(this.createPersonDOutstretchedAvatar(1050, 355, 'Person D', 0.66, 9067076));
+        }
         this.createNextButton(640, 675, 'Next', () => {
             nextQuestion();
         });
@@ -3358,9 +3379,9 @@ export default class Start extends Phaser.Scene {
         button.on('pointerdown', callback);
         text.on('pointerdown', callback);
     }
-    createNextButton(x, y, label, callback) {
+    createNextButton(x, y, label, callback, width = 160) {
         const buttonY = y;
-        const button = this.add.rectangle(x, buttonY, 160, 55, 0);
+        const button = this.add.rectangle(x, buttonY, width, 55, 0);
         button.setInteractive({ useHandCursor: true });
         button.setDepth(1000);
         const text = this.add.text(x, buttonY, label, {
