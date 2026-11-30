@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261130-answer-period-v1';
+import Start from './scenes/Start.js?v=20261130-instruction-split-v1';
 
 console.log('START IMPORTED:', Start);
 

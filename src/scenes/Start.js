@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -154,9 +154,11 @@ export default class Start extends Phaser.Scene {
         this.selfInterestDraft = null;
         this.instructionScreens = [
             'Welcome to the Survival Task. In this task, a group of three people find themselves lost in an otherwise uninhabited location.',
-            'The people have been hunting and gathering food in order to survive. \n \nIf a person does not eat at least 8 pieces of food a day, he will not survive. \n \nIf a person collects more than 8 pieces of food a day, he can save the remainder for himself the next day.',
+            'The people have been hunting and gathering food in order to survive.',
+            'If a person does not eat at least 8 pieces of food a day, he will not survive. \n \nIf a person collects more than 8 pieces of food a day, he can save the remainder for himself the next day.',
             'Person A usually collects the least pieces of food per day. \n \nPerson B usually collects more than Person A but less than Person C. \n \nPerson C usually collects the most pieces of food per day.',
-            'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown. \n \nThe baskets show what each person collected today, before any sharing. If the group adopts a redistribution rule, everyone must follow it.'
+            'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown.',
+            'The baskets show what each person collected today, before any sharing. If the group adopts a redistribution rule, everyone must follow it.'
         ];
         this.showInstructionScreen();
         this.installResponsiveOrientation();
@@ -634,15 +636,15 @@ export default class Start extends Phaser.Scene {
             wordWrap: { width: 760 },
             lineSpacing: 8
         };
-        if (this.instructionIndex === 1) {
+        if (this.instructionIndex === 2) {
             instructionStyle.fontSize = '25px';
             instructionStyle.wordWrap = { width: 585 };
         }
         this.addQuestionObject(this.add.text(
-            this.instructionIndex === 1 ? 195 : 260,
-            this.instructionIndex === 1 ? 220 : 275,
+            this.instructionIndex === 2 ? 195 : 260,
+            this.instructionIndex === 2 ? 220 : 275,
             this.instructionScreens[this.instructionIndex], instructionStyle));
-        if (this.instructionIndex === 1) this.showSurvivalThresholdExample();
+        if (this.instructionIndex === 2) this.showSurvivalThresholdExample();
         this.createNextButton(640, 675, 'Next', () => {
             this.instructionIndex += 1;
             if (this.instructionIndex < this.instructionScreens.length) {
