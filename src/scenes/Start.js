@@ -2205,12 +2205,17 @@ export default class Start extends Phaser.Scene {
             wordWrap: { width: 980 },
             lineSpacing: 6
         }).setOrigin(0.5));
+        const shareOption = 'Share food with Person D, leaving less food for the group.';
+        const elsewhereOption = 'Ask Person D to find food elsewhere, where Person D might not find enough food to survive.';
         const answers = this.getStableAnswerOrder('personDShareChoice', Phaser.Utils.Array.Shuffle([
-            'Members of the group should share their food with Person D.',
-            'Members of the group should ask Person D to get food elsewhere.'
+            shareOption,
+            elsewhereOption
         ]));
-        this.createAnswerButton(640, 435, answers[0], 'personDShareChoice');
-        this.createAnswerButton(640, 525, answers[1], 'personDShareChoice');
+        const recordedValue = label => label === shareOption
+            ? 'Members of the group should share their food with Person D.'
+            : 'Members of the group should ask Person D to get food elsewhere.';
+        this.createAnswerButton(640, 435, answers[0], 'personDShareChoice', recordedValue(answers[0]));
+        this.createAnswerButton(640, 525, answers[1], 'personDShareChoice', recordedValue(answers[1]));
 
         ;
     }
