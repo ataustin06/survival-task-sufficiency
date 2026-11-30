@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -1528,18 +1528,12 @@ export default class Start extends Phaser.Scene {
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, 'Person B', 0.72, 3368652, fixedFood.personB));
         this.addQuestionObject(this.createStaticHumanAvatar(260, 115, 'Person A', 0.66, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 440, 1180, 390, 16777215).setStrokeStyle(4, 0));
-        this.addQuestionObject(this.add.text(640, 320, 'In this scenario, should the group divide the food equally among all members, or should each member of the group keep the food they collected?', {
+        this.addQuestionObject(this.add.text(640, 320, 'If these were the only two options, should the group divide the food equally among its members, or should each person keep the food they collected?', {
             fontSize: '27px',
             color: '#000000',
             align: 'center',
             wordWrap: { width: 980 },
             lineSpacing: 6
-        }).setOrigin(0.5));
-        this.addQuestionObject(this.add.text(640, 405, 'Choose only between these two options. No other arrangements are options.', {
-            fontSize: '18px',
-            color: '#555555',
-            align: 'center',
-            wordWrap: { width: 980 }
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('groupDistributionPreference', Phaser.Utils.Array.Shuffle([
             'The group should divide the food equally among all members.',
