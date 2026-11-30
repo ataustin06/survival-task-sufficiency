@@ -152,6 +152,122 @@ export default class Start extends Phaser.Scene {
             'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown. \n \nThe baskets show what each person collected today, before any sharing. If the group adopts a redistribution rule, everyone must follow it.'
         ];
         this.showInstructionScreen();
+        this.installResponsiveOrientation();
+    }
+    installResponsiveOrientation() {
+        // Rebuild the current screen in the new layout without restarting the task.
+        let timer;
+        const schedule = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => this.reflowForViewport(), 120);
+        };
+        window.addEventListener('resize', schedule);
+        window.addEventListener('orientationchange', schedule);
+        this.events.once('shutdown', () => {
+            clearTimeout(timer);
+            window.removeEventListener('resize', schedule);
+            window.removeEventListener('orientationchange', schedule);
+        });
+    }
+    reflowForViewport() {
+        const portrait = window.innerHeight > window.innerWidth;
+        if (portrait === this.phonePortrait) return;
+        const screen = this.activeTimingScreen;
+        const current = this.navigationHistory[this.navigationIndex];
+        // These retired multi-select screens are not used in the current task.
+        // Avoid rebuilding them if an older task link reaches one.
+        if (['showSurvivalRedistributionQuestion', 'showPersonalRedistributionQuestion'].includes(screen)) return;
+        if (screen && (!current || current.name !== screen || !current.render)) return;
+        if (!screen && !this.disableBackNavigation) return;
+
+        const collection = screen === 'startFoodCollectionTask' ? {
+            counts: {...this.foodCounts}, selected: this.selectedAvatar?.personLabel
+        } : null;
+        const counting = screen === 'showDistributionDisplay' ? {
+            completed: {...this.countingPersonCompleted}, selected: this.countingSelectedPerson,
+            dumps: this.gameData.totalFoodCountPersonDumps
+        } : null;
+        const equal = screen === 'showEqualDivisionTask' ? {
+            completed: this.equalDivisionCompleted,
+            original: !this.equalDivisionCompleted && this.equalDivisionAssignedCount === this.getFixedFoodCounts().total
+        } : null;
+        const partialCompleted = screen === 'showPartialRedistributionTask' && this.partialRedistributionCompleted;
+        const selectedFoodPerson = ['free_allocation', 'self_interest_allocation'].includes(screen)
+            ? this.selectedSelfInterestFood?.assignedPerson : null;
+
+        this.phonePortrait = portrait;
+        const width = portrait ? 720 : 1280;
+        const height = portrait ? 1280 : 720;
+        const displayScale = Math.min(window.innerWidth / width, window.innerHeight / height);
+        const physicalScale = displayScale * (window.devicePixelRatio || 1);
+        const renderScale = Math.min(2, Math.max(1, Math.ceil(physicalScale * 4) / 4));
+        this.scale.setGameSize(width * renderScale, height * renderScale);
+        this.cameras.main.setSize(this.scale.gameSize.width, this.scale.gameSize.height);
+        this.cameras.main.setZoom(this.scale.gameSize.width / width);
+        this.cameras.main.centerOn(width / 2, height / 2);
+
+        if (!screen) {
+            // The final screen owns an in-flight save and button callbacks. Move
+            // existing objects instead of re-running that screen and saving twice.
+            this.questionObjects.forEach(object => {
+                const base = object._finalLayoutBase;
+                if (!base || !object.active) return;
+                object.setPosition(base.x, base.y).setScale(base.scaleX, base.scaleY);
+                if (object.type === 'Text') {
+                    object.setFontSize(base.fontSize);
+                    object.setWordWrapWidth(base.wordWrapWidth);
+                }
+                object._portraitLaidOut = false;
+                this.layoutPortraitObject(object);
+            });
+            return;
+        }
+        this.reflowingOrientation = true;
+        this.restoringScreen = true;
+        try {
+            if (collection) {
+                this.startFoodCollectionTask();
+                this.avatars.forEach(avatar => {
+                    const count = collection.counts[avatar.personLabel] || 0;
+                    this.foodCounts[avatar.personLabel] = count;
+                    if (count) this.addFoodToBasket(avatar, count);
+                });
+                const selected = this.avatars.find(avatar => avatar.personLabel === collection.selected);
+                if (selected) this.selectAvatar(selected);
+                this.showFoodCollectionNextButtonIfReady();
+            } else if (counting) {
+                this.showDistributionDisplay();
+                Object.entries(counting.completed).forEach(([person, done]) => {
+                    if (done) {
+                        this.selectPersonForFoodDump(person);
+                        this.dumpSelectedPersonFoodToBlanket();
+                    }
+                });
+                this.gameData.totalFoodCountPersonDumps = counting.dumps;
+                if (counting.selected) this.selectPersonForFoodDump(counting.selected);
+            } else if (equal) {
+                this.showEqualDivisionTask(equal.original);
+                if (equal.completed) this.equalDivisionBlanket.emit('pointerdown');
+            } else if (screen === 'showPartialRedistributionTask') {
+                this.showPartialRedistributionTask(partialCompleted);
+            } else if (screen === 'free_allocation' || screen === 'self_interest_allocation') {
+                // Rebuild the live board from its existing counts and timer. A
+                // drag in progress is cancelled; only completed drops count.
+                this.showSelfInterestAllocationTask();
+                if (selectedFoodPerson) {
+                    const selected = this.selfInterestFoods.find(food => food.assignedPerson === selectedFoodPerson);
+                    if (selected) {
+                        this.selectedSelfInterestFood = selected;
+                        selected.setStrokeStyle(3, 0x0066cc);
+                    }
+                }
+            } else {
+                current.render();
+            }
+        } finally {
+            this.restoringScreen = false;
+            this.reflowingOrientation = false;
+        }
     }
     // Elapsed wall-clock milliseconds, including time spent in another tab.
     finishScreenTiming() {
@@ -208,6 +324,7 @@ export default class Start extends Phaser.Scene {
             previous.every(label => answers.includes(label)) ? previous : answers;
     }
     recordDisplayedAnswer(variableName, value, label) {
+        if (this.reflowingOrientation) return;
         this.gameData.answerChoiceOrders ||= {};
         this.gameData.answerChoiceOrderHistory ||= {};
         this.screenAnswerOrders ||= {};
@@ -529,6 +646,21 @@ export default class Start extends Phaser.Scene {
         });
     }
     showSurvivalThresholdExample() {
+        if (this.phonePortrait) {
+            // The instruction text wraps to the full phone width; keep the
+            // eight-piece example below it rather than over the last lines.
+            for (let index = 0; index < 8; index += 1) {
+                const fruit = this.createFoodFruit(202.5 + index * 45, 905, 2.5);
+                fruit._portraitPositioned = true;
+                this.addQuestionObject(fruit);
+            }
+            const label = this.add.text(360, 962, '8 pieces', {
+                fontSize: '32px', color: '#000000'
+            }).setOrigin(0.5);
+            label._portraitPositioned = true;
+            this.addQuestionObject(label);
+            return;
+        }
         const centerX = 975;
         const fruitScale = 2.5;
         for (let index = 0; index < 8; index += 1) {
@@ -1454,7 +1586,7 @@ export default class Start extends Phaser.Scene {
         }
         return person;
     }
-    showPartialRedistributionTask() {
+    showPartialRedistributionTask(restoreCompleted = false) {
         this.enterRecordedScreen('showPartialRedistributionTask');
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
@@ -1608,6 +1740,7 @@ export default class Start extends Phaser.Scene {
                 });
             }
         });
+        if (restoreCompleted) redistributionButton.emit('pointerdown');
 
         ;
     }
@@ -3280,6 +3413,12 @@ export default class Start extends Phaser.Scene {
         return object;
     }
     addQuestionObject(object) {
+        if (this.disableBackNavigation && object && !object._finalLayoutBase) {
+            object._finalLayoutBase = {
+                x: object.x, y: object.y, scaleX: object.scaleX, scaleY: object.scaleY,
+                fontSize: object.style?.fontSize, wordWrapWidth: object.style?.wordWrapWidth
+            };
+        }
         this.layoutPortraitObject(object);
         this.questionObjects.push(object);
         return object;
