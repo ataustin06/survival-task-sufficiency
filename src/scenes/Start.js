@@ -1886,7 +1886,7 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showFairRuleQuestion');
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, 360, 1120, 500, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(640, 230, 'Would it be fair for the group to have a rule requiring people who collected more food than they need for survival to share some with people who collected less than they need?', {
+        this.addQuestionObject(this.add.text(640, 230, 'Would it be fair for the group to have a rule requiring people with more food than they need to share with people who started with less, to help make up for the difference?', {
             fontSize: '29px',
             color: '#000000',
             align: 'center',
@@ -1894,8 +1894,8 @@ export default class Start extends Phaser.Scene {
             lineSpacing: 6
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('fairRuleChoice', Phaser.Utils.Array.Shuffle([
-            'Yes, requiring this transfer would be fair.',
-            'No, requiring this transfer would not be fair.'
+            'Yes, the rule would be fair.',
+            'No, the rule would not be fair.'
         ]));
         this.createAnswerButton(640, 410, answers[0], 'fairRuleChoice');
         this.createAnswerButton(640, 540, answers[1], 'fairRuleChoice');
