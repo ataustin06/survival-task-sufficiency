@@ -3547,8 +3547,8 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showRedistributionFeasibility');
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, this.phonePortrait ? 390 : 360, 1120, 600, 16777215).setStrokeStyle(3, 0));
-        this.addQuestionObject(this.add.text(640, 200, 'In this scenario, is there enough food for everyone?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
-        let answers = ['Yes, there is enough food for everyone.', 'No, there is not enough food for everyone.'];
+        this.addQuestionObject(this.add.text(640, 200, 'In this scenario, is there enough food for all three people to survive?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
+        let answers = ['Yes, there is enough food for all three people to survive.', 'No, there is not enough food for all three people to survive.'];
         if (Phaser.Math.Between(0, 1) === 1) answers.reverse();
         answers = this.getStableAnswerOrder('redistributionFeasibility', answers);
         answers.forEach((label,i) => this.createAnswerButton(640, 350+i*140, label, 'redistributionFeasibility', label.startsWith('Yes,') ? 'Yes' : 'No'));
