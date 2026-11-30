@@ -1,3 +1,10 @@
+// Match the National task's displayed punctuation without changing saved answers.
+function displayAnswerLabel(value) {
+    const text = String(value).trimEnd();
+    if (/\b(?:[A-Za-z]\.){2,}$/.test(text) || /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc)\.$/i.test(text) || /\.{2,}$/.test(text)) return text;
+    return text.replace(/\.$/, '');
+}
+
 export default class Start extends Phaser.Scene {
     constructor() {
         super('Start');
@@ -3259,7 +3266,7 @@ export default class Start extends Phaser.Scene {
         this.recordDisplayedAnswer(variableName, value, label);
         const paddingX = 24;
         const paddingY = 14;
-        const text = this.add.text(centerX, centerY, label, {
+        const text = this.add.text(centerX, centerY, displayAnswerLabel(label), {
             fontSize: this.phonePortrait ? '32px' : '22px',
             color: '#000000',
             align: 'center',
