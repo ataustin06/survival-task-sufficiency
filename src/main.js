@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261130-outgroup-v1';
+import Start from './scenes/Start.js?v=20261203-generic-fruit-v1';
 
 console.log('START IMPORTED:', Start);
 

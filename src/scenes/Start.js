@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -363,14 +363,13 @@ export default class Start extends Phaser.Scene {
         let previousXs = [];
         for (let row = 0; row < capacities.length; row += 1) {
             const count = Math.min(capacities[row], Math.max(0, total - first));
-            const pitch = row < 2 ? 12.7 : 11.1;
+            const pitch = row < 2 ? 12.7 : 10.5;
             const centerXs = Array.from({length: count}, (_, i) => (i - (count - 1) / 2) * pitch + (row >= 2 ? 2 : 0));
             let shift = 0;
             if (row > 2 && count && previousXs.length) {
-                // Offset neighboring tiers so the stems stay legible as the
-                // fruit bodies nearly touch and visually support the next tier.
+                // Offset neighboring tiers while keeping each outlined piece visible.
                 // Keep the upper fruit clear of the torso and gripping hand, including selection outlines.
-                const candidates = [0, 5.55, -5.55].filter(candidate =>
+                const candidates = [0, 5.25, -5.25].filter(candidate =>
                     (row !== 3 || centerXs[0] + candidate >= -25.75) &&
                     (row !== 4 || centerXs[0] + candidate >= -15.85));
                 shift = candidates.reduce((best, candidate) => {
@@ -381,7 +380,7 @@ export default class Start extends Phaser.Scene {
             if (index < first + capacities[row]) {
                 return {
                     x: (centerXs[index - first] + shift) * basketScale,
-                    y: (row < 2 ? 20.5 - row * 12.4 : -6 - (row - 2) * 10) * basketScale
+                    y: (row < 2 ? 20.5 - row * 12.4 : -6 - (row - 2) * 10.1) * basketScale
                 };
             }
             previousXs = centerXs.map(x => x + shift);
@@ -391,7 +390,7 @@ export default class Start extends Phaser.Scene {
     }
     // Keep every basket on the same screen equal while preserving a smaller
     // proportional size on the more compact question screens.
-    getBasketScale(avatarScale = 1) { return avatarScale >= 1 ? 1.12 : 0.90; }
+    getBasketScale(avatarScale = 1) { return avatarScale >= 1 ? 1.01 : 0.81; }
     // The smallest avatar needs a tiny extra clearance for the widest selected mound.
     getBasketAnchorX(scale = 1) {
         return Math.max(65.5 * scale, 23 * scale + 31.9 * this.getBasketScale(scale) + 0.1);
@@ -399,50 +398,36 @@ export default class Start extends Phaser.Scene {
     basketFruitScale(scale = 1) { return 0.82 * this.getBasketScale(scale); }
     collectionFruitScale() { return this.basketFruitScale(1.18); }
     createFoodFruit(x, y, scale = 1) {
-        // All food, including the tree fruit, uses this same compact apple.
-        // A sized Container retains Phaser's position, depth, drag, and input APIs;
-        // its outline method redraws the body for selection and deselection.
+        // A simple red food piece, shared by the tree, baskets, blanket, and examples.
+        // Keep a black edge even when a separate blue selection halo is shown.
         const artwork = this.add.graphics();
         const fruit = this.add.container(x, y, [artwork]).setSize(12, 16).setScale(scale);
         fruit.setStrokeStyle = (width, color, alpha = 1) => {
-            const body = [
-                {x: -5.8, y: -2.6}, {x: -4.8, y: -4.8},
-                {x: -2.6, y: -5.7}, {x: 0, y: -4.7},
-                {x: 2.6, y: -5.7}, {x: 4.8, y: -4.8},
-                {x: 5.8, y: -2.6}, {x: 6, y: 0.3},
-                {x: 5.2, y: 3.5}, {x: 3.6, y: 5.4},
-                {x: 1.7, y: 5.7}, {x: 0, y: 5.1},
-                {x: -1.7, y: 5.7}, {x: -3.6, y: 5.4},
-                {x: -5.2, y: 3.5}, {x: -6, y: 0.3}
-            ];
             artwork.clear();
-            artwork.fillStyle(0xb22222).fillPoints(body, true);
-            artwork.lineStyle(width, color, alpha).strokePoints(body, true);
-            artwork.lineStyle(1.2, 0x653c20).beginPath()
-                .moveTo(0, -4.8).lineTo(0.6, -8).strokePath();
-            artwork.fillStyle(0x286728).fillPoints([
-                {x: 0.7, y: -7}, {x: 2.4, y: -8.2},
-                {x: 5.1, y: -7.9}, {x: 3.7, y: -6.5}
-            ], true);
+            if (color !== 0 && alpha > 0) {
+                artwork.lineStyle(width + 2.4, color, alpha).strokeEllipse(0, 0, 11.2, 10.8);
+            }
+            artwork.fillStyle(0xb22222).fillEllipse(0, 0, 11.2, 10.8);
+            artwork.lineStyle(1.25, 0x000000).strokeEllipse(0, 0, 11.2, 10.8);
             return fruit;
         };
         return fruit.setStrokeStyle(1.25, 0);
     }
     createTreeApple(x, y, branches, branchColor) {
-        // Connect the apple's stem to the nearest existing limb. The twig is
-        // drawn in apple-local coordinates so portrait layout moves both together.
-        const appleScale = this.collectionFruitScale();
+        // Connect each fruit to the nearest existing limb; the twig moves with
+        // the fruit in portrait layout.
+        const fruitScale = this.collectionFruitScale();
         if (!branches) {
-            // A short twig emerges from the foliage at the stem; avoid drawing
+            // A short twig emerges from the foliage at the fruit; avoid drawing
             // prominent limbs across the existing leafy canopy.
             const twig = this.add.graphics({x, y});
             twig.lineStyle(1.8, 0x805127).beginPath()
-                .moveTo(-4, -8 * appleScale - 6).lineTo(0, -8 * appleScale).strokePath();
+                .moveTo(-4, -5.4 * fruitScale - 6).lineTo(0, -5.4 * fruitScale).strokePath();
             twig.setDepth(7);
             this.addGameObject(twig);
-            return this.createFoodFruit(x, y, appleScale).setDepth(8);
+            return this.createFoodFruit(x, y, fruitScale).setDepth(8);
         }
-        const stem = {x, y: y - 8 * appleScale};
+        const stem = {x, y: y - 5.4 * fruitScale};
         let nearest = null;
         let nearestDistance = Infinity;
         branches.forEach(branch => {
@@ -462,10 +447,10 @@ export default class Start extends Phaser.Scene {
         });
         const twig = this.add.graphics({x, y});
         twig.lineStyle(2.5, branchColor).beginPath()
-            .moveTo(nearest.x - x, nearest.y - y).lineTo(0, -8 * appleScale).strokePath();
+            .moveTo(nearest.x - x, nearest.y - y).lineTo(0, -5.4 * fruitScale).strokePath();
         twig.setDepth(7);
         this.addGameObject(twig);
-        return this.createFoodFruit(x, y, appleScale).setDepth(8);
+        return this.createFoodFruit(x, y, fruitScale).setDepth(8);
     }
     buildSurplusOnlyPartialAllocation() {
         const fixedFood = this.getFixedFoodCounts();
@@ -1262,7 +1247,7 @@ export default class Start extends Phaser.Scene {
             const startX = avatarX + this.getBasketAnchorX(scale) + this.getBasketFoodOffset(position, scale, foodAmount).x;
             const startY = avatarY + 31 * scale + this.getBasketFoodOffset(position, scale, foodAmount).y;
             const food = this.createFoodFruit(startX, startY, this.basketFruitScale(scale));
-            food.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 44), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
+            food.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
             food.setDepth(10);
             food.startX = startX;
             food.startY = startY;
@@ -2762,7 +2747,7 @@ export default class Start extends Phaser.Scene {
             for (let index = 0; index < role.amount; index += 1) {
                 const food = this.createFoodFruit(0, 0);
                 food._portraitPositioned = this.phonePortrait;
-                food.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 44), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
+                food.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
                 food.setDepth(20);
                 food.assignedPerson = role.label;
                 this.input.setDraggable(food);
