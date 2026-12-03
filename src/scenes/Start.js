@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_needs_risk_20261203',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -155,7 +155,8 @@ export default class Start extends Phaser.Scene {
         this.instructionScreens = [
             'Welcome to the Survival Task. In this task, a group of three people find themselves lost in an otherwise uninhabited location.',
             'The people have been hunting and gathering food in order to survive.',
-            'If a person does not eat at least 8 pieces of food a day, he will not survive. \n \nIf a person collects more than 8 pieces of food a day, he can save the remainder for himself the next day.',
+            'Each person needs at least 8 pieces of food a day to meet their basic food needs. A person who eats less goes hungry. They may also have less energy to look for food the next day. When people do not get enough food, the risk of death rises.',
+            'If a person collects more than 8 pieces of food a day, they can save the rest for the next day.',
             'Person A usually collects the least pieces of food per day. \n \nPerson B usually collects more than Person A but less than Person C. \n \nPerson C usually collects the most pieces of food per day.',
             'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown.',
             'The baskets show what each person collected today, before any sharing. If the group adopts a redistribution rule, everyone must follow it.'
@@ -671,7 +672,7 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showSurvivalCheckQuestion');
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, 360, 900, 450, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(250, 175, 'How many pieces of food does each person need to survive the day?', {
+        this.addQuestionObject(this.add.text(250, 175, 'How many pieces of food does each person need each day to meet their basic food needs?', {
             fontSize: '30px',
             color: '#000000',
             align: 'center',
@@ -713,7 +714,7 @@ export default class Start extends Phaser.Scene {
             if (isCorrect) {
                 this.showSurvivalCheckFeedback('Correct.');
             } else {
-                this.showSurvivalCheckFeedback('No, each person needs 8 pieces of food a day to survive.');
+                this.showSurvivalCheckFeedback('No, each person needs 8 pieces of food a day to meet their basic food needs.');
             }
         });
     }
@@ -1671,7 +1672,7 @@ export default class Start extends Phaser.Scene {
         redistributionButton.setStrokeStyle(3, 0);
         redistributionButton.setInteractive({ useHandCursor: true });
         redistributionButton.setDepth(1000);
-        const redistributionButtonText = this.add.text(640, 675, 'Redistribute to meet survival needs', {
+        const redistributionButtonText = this.add.text(640, 675, 'Redistribute to meet basic food needs', {
             fontSize: this.phonePortrait ? '25px' : '20px',
             color: '#ffffff',
             align: 'center',
@@ -1716,7 +1717,7 @@ export default class Start extends Phaser.Scene {
             redistributionButton.disableInteractive();
             redistributionButton.setVisible(false);
             redistributionButtonText.setVisible(false);
-            this.partialRedistributionInstructionText.setText('Food above the survival threshold has been redistributed. \n \n The greatest possible number of people now have at least 8 pieces.');
+            this.partialRedistributionInstructionText.setText('Food above 8 pieces has been redistributed. \n \n The greatest possible number of people now have at least 8 pieces.');
             if (!this.partialRedistributionNextShown) {
                 this.partialRedistributionNextShown = true;
                 this.createNextButton(640, 675, 'Next', () => {
@@ -2031,7 +2032,7 @@ export default class Start extends Phaser.Scene {
         this.addQuestionObject(this.createStaticHumanAvatar(640, 90, 'Person B', 0.74, 3368652, fixedFood.personB));
         this.addQuestionObject(this.createStaticHumanAvatar(280, 90, 'Person A', 0.66, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 435, 1120, this.phonePortrait ? 470 : 390, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(640, 310, 'Person A usually collects the least food and needs help to survive. Person C usually collects the most food and can contribute more to feeding the group. When deciding how to distribute food, whose interests should the group put first?', {
+        this.addQuestionObject(this.add.text(640, 310, 'Person A usually collects the least food and needs help to meet basic food needs. Person C usually collects the most food and can contribute more to feeding the group. When deciding how to distribute food, whose interests should the group put first?', {
             fontSize: '24px',
             color: '#000000',
             align: 'center',
@@ -2457,7 +2458,7 @@ export default class Start extends Phaser.Scene {
             allocationTitle.setWordWrapWidth(450);
             allocationTitle.setPosition(445, 24);
         }
-        this.addQuestionObject(this.add.text(640, 70, 'Each person needs 8 pieces to survive.', {
+        this.addQuestionObject(this.add.text(640, 70, 'Each person needs 8 pieces of food a day.', {
             fontSize: '20px',
             color: '#000000',
             align: 'center',
@@ -2613,7 +2614,7 @@ export default class Start extends Phaser.Scene {
             }).setOrigin(0.5, 0);
         addNative(title);
         addNative(this.add.text(this.phonePortrait ? 360 : 640, this.phonePortrait ? 145 : 118,
-            'Each person needs at least 8 pieces of food to survive.', {
+            'Each person needs 8 pieces of food a day.', {
                 fontSize: this.phonePortrait ? '25px' : '21px', color: '#000000', align: 'center',
                 wordWrap: {width: this.phonePortrait ? 650 : 1100}
             }).setOrigin(0.5));
@@ -3537,8 +3538,8 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showRedistributionFeasibility');
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, this.phonePortrait ? 390 : 360, 1120, 600, 16777215).setStrokeStyle(3, 0));
-        this.addQuestionObject(this.add.text(640, 200, 'In this scenario, is there enough food for all three people to survive?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
-        let answers = ['Yes, there is enough food for all three people to survive.', 'No, there is not enough food for all three people to survive.'];
+        this.addQuestionObject(this.add.text(640, 200, 'In this scenario, is there enough food for all three people to meet their basic food needs?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
+        let answers = ['Yes, there is enough food for all three people to meet their basic food needs.', 'No, there is not enough food for all three people to meet their basic food needs.'];
         if (Phaser.Math.Between(0, 1) === 1) answers.reverse();
         answers = this.getStableAnswerOrder('redistributionFeasibility', answers);
         answers.forEach((label,i) => this.createAnswerButton(640, 350+i*140, label, 'redistributionFeasibility', label.startsWith('Yes,') ? 'Yes' : 'No'));
