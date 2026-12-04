@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_today_20261203',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -155,7 +155,7 @@ export default class Start extends Phaser.Scene {
         this.instructionScreens = [
             'Welcome to the Survival Task. In this task, a group of three people find themselves lost in an otherwise uninhabited location.',
             'The people have been hunting and gathering food in order to survive.',
-            'After the group decides how to share today\'s food, a person with at least 8 pieces will survive. A person with fewer than 8 pieces will not survive.',
+            'Anyone who eats at least 8 pieces of food today will be able to survive until tomorrow. Anyone who eats fewer than 8 pieces will not survive.',
             'After sharing, a person with more than 8 pieces can save the extra food for the next day.',
             'Person A usually collects the least pieces of food per day. \n \nPerson B usually collects more than Person A but less than Person C. \n \nPerson C usually collects the most pieces of food per day.',
             'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown.',
