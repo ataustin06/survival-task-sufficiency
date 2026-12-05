@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -3556,7 +3556,7 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showRedistributionFeasibility');
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, this.phonePortrait ? 390 : 360, 1120, 600, 16777215).setStrokeStyle(3, 0));
-        this.addQuestionObject(this.add.text(640, 200, 'In this scenario, is there enough food for all three people to survive?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
+        this.addQuestionObject(this.add.text(640, 200, 'If shared, is the food they collected enough for all three people to survive until tomorrow?', {fontSize: '29px', color: '#000000', align: 'center', wordWrap: {width: 960}}).setOrigin(0.5));
         let answers = ['Yes, there is enough food for all three people to survive.', 'No, there is not enough food for all three people to survive.'];
         if (Phaser.Math.Between(0, 1) === 1) answers.reverse();
         answers = this.getStableAnswerOrder('redistributionFeasibility', answers);
