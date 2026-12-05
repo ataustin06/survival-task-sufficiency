@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -242,6 +242,7 @@ export default class Start extends Phaser.Scene {
                     this.foodCounts[avatar.personLabel] = count;
                     if (count) this.addFoodToBasket(avatar, count);
                 });
+                this.updateTreeFruitVisibility();
                 const selected = this.avatars.find(avatar => avatar.personLabel === collection.selected);
                 if (selected) this.selectAvatar(selected);
                 this.showFoodCollectionNextButtonIfReady();
@@ -763,10 +764,10 @@ export default class Start extends Phaser.Scene {
         this.avatars.push(personC, personB, personA);
     }
     drawTree() {
+        // The tree's shape and foliage are the same in every condition. Only
+        // the pieces of food collected in this task differ.
         const woodColor = 9132587;
         this.addGameObject(this.add.rectangle(1085, 390, 50, 145, woodColor));
-        // Exposed limbs and separate foliage clusters keep this between the
-        // bare insufficiency tree and the fuller abundance tree.
         [
             [1038, 330, 115, 10, 40],
             [1132, 330, 125, 10, -30],
@@ -785,22 +786,36 @@ export default class Start extends Phaser.Scene {
         ].forEach(([x, y, width, height, color]) => {
             this.addGameObject(this.add.ellipse(x, y, width, height, color));
         });
+
+        // Every prefix is spread across the canopy so that, as food is
+        // collected, the remaining pieces stay separated and visible.
         const fruitPositions = [
-            [-45, -75], [20, -82], [52, -63],
-            [-75, -30], [0, -45], [38, -35],
-            [-48, 18], [68, 28]
+            [1004, 275], [1178, 213], [1136, 309], [1082, 207], [1016, 213],
+            [1184, 273], [1130, 243], [1052, 249], [1130, 195], [1040, 291],
+            [1094, 243], [1172, 309], [1148, 273], [1046, 207], [1010, 243],
+            [1118, 279], [1112, 219], [1148, 219], [1160, 243], [1064, 225],
+            [1034, 231], [1028, 261], [1016, 297], [1160, 201], [992, 255],
+            [1166, 285], [986, 285], [1100, 201], [1088, 225], [1070, 243]
         ];
-        // Tree fruit is illustrative; basket totals come from getFixedFoodCounts().
-        fruitPositions.forEach(position => {
-            const fruit = this.createTreeApple(1085 + position[0], 285 + position[1]);
-            this.addGameObject(fruit);
-        });
+        this.treeFruitObjects = fruitPositions.slice(0, this.getFixedFoodCounts().total)
+            .map(([x, y]) => this.addGameObject(
+                this.createFoodFruit(x, y, this.collectionFruitScale()).setDepth(8)
+            ));
+
         const treeClickZone = this.add.zone(1085, 305, 340, 380);
         treeClickZone.setInteractive({ useHandCursor: true });
         treeClickZone.on('pointerdown', () => {
             this.collectFoodFromTree();
         });
         this.addGameObject(treeClickZone);
+    }
+    updateTreeFruitVisibility() {
+        const collected = ['Person A', 'Person B', 'Person C']
+            .reduce((sum, person) => sum + (this.foodCounts[person] || 0), 0);
+        const remaining = Math.max(0, this.getFixedFoodCounts().total - collected);
+        (this.treeFruitObjects || []).forEach((fruit, index) => {
+            fruit.setVisible(index < remaining);
+        });
     }
     createBasket(x, y, scale) {
         const basket = this.add.container(x, y);
@@ -943,6 +958,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personC;
             this.gameData.treeFruitCollected.personC = fixedFood.personC;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personC);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
             return;
         }
@@ -954,6 +970,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personB;
             this.gameData.treeFruitCollected.personB = fixedFood.personB;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personB);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
             return;
         }
@@ -965,6 +982,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personA;
             this.gameData.treeFruitCollected.personA = fixedFood.personA;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personA);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
         }
     }

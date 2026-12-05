@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261203-eat-eight-v1';
+import Start from './scenes/Start.js?v=20261205-tree-fruit-v1';
 
 console.log('START IMPORTED:', Start);
 
