@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261205-feasibility-v1';
+import Start from './scenes/Start.js?v=20261211-survival-opening-v1';
 
 console.log('START IMPORTED:', Start);
 
