@@ -159,7 +159,7 @@ export default class Start extends Phaser.Scene {
             'After sharing, a person with more than 8 pieces can save the extra food for the next day.',
             'Person A usually collects the least pieces of food per day. \n \nPerson B usually collects more than Person A but less than Person C. \n \nPerson C usually collects the most pieces of food per day.',
             'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown.',
-            'The baskets show what each person collected today, before any sharing. If the group adopts a redistribution rule, everyone must follow it.'
+            'The baskets show what each person collected today, before any sharing.\n\nIf the group adopts a redistribution rule, everyone must follow it.'
         ];
         this.showInstructionScreen();
         this.installResponsiveOrientation();
