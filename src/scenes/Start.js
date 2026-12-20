@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -627,11 +627,15 @@ export default class Start extends Phaser.Scene {
             instructionStyle.fontSize = '25px';
             instructionStyle.wordWrap = { width: 585 };
         }
-        this.addQuestionObject(this.add.text(
-            this.instructionIndex === 2 ? 195 : 260,
-            this.instructionIndex === 2 ? 220 : 275,
-            this.instructionScreens[this.instructionIndex], instructionStyle));
-        if (this.instructionIndex === 2) this.showSurvivalThresholdExample();
+        if (this.instructionIndex === 4) {
+            this.showPersonIntroduction();
+        } else {
+            this.addQuestionObject(this.add.text(
+                this.instructionIndex === 2 ? 195 : 260,
+                this.instructionIndex === 2 ? 220 : 275,
+                this.instructionScreens[this.instructionIndex], instructionStyle));
+            if (this.instructionIndex === 2) this.showSurvivalThresholdExample();
+        }
         this.createNextButton(640, 675, 'Next', () => {
             this.instructionIndex += 1;
             if (this.instructionIndex < this.instructionScreens.length) {
@@ -639,6 +643,35 @@ export default class Start extends Phaser.Scene {
             } else {
                 this.showSurvivalCheckQuestion();
             }
+        });
+    }
+    showPersonIntroduction() {
+        const paragraphs = this.instructionScreens[4].split(/\n\s*\n/);
+        const people = [
+            { key: 'A', color: 3381606 },
+            { key: 'B', color: 3368652 },
+            { key: 'C', color: 13382451 }
+        ];
+        people.forEach((person, index) => {
+            const portrait = this.phonePortrait;
+            const top = portrait ? 365 + index * 220 : 225 + index * 125;
+            const avatar = this.createStaticHumanAvatar(
+                portrait ? 105 : 225, top + (portrait ? 50 : 30), '',
+                portrait ? 0.7 : 0.52, person.color, 0, false
+            ).setName('instructionPerson' + person.key);
+            const text = this.add.text(portrait ? 165 : 305, top, paragraphs[index].trim(), {
+                fontSize: portrait ? '32px' : '27px',
+                color: '#000000',
+                wordWrap: { width: portrait ? 480 : 740 },
+                lineSpacing: 8
+            }).setName('instructionDescription' + person.key);
+            // These portrait coordinates already use the tall phone canvas.
+            if (portrait) {
+                avatar._portraitPositioned = true;
+                text._portraitPositioned = true;
+            }
+            this.addQuestionObject(avatar);
+            this.addQuestionObject(text);
         });
     }
     showSurvivalThresholdExample() {
