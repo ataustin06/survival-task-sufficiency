@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -630,10 +630,14 @@ export default class Start extends Phaser.Scene {
         if (this.instructionIndex === 4) {
             this.showPersonIntroduction();
         } else {
+            // Center each paragraph by its actual height, leaving the phone
+            // threshold example enough space below the text.
+            const instructionY = this.phonePortrait && this.instructionIndex === 2 ? 360 : 390;
             this.addQuestionObject(this.add.text(
                 this.instructionIndex === 2 ? 195 : 260,
-                this.instructionIndex === 2 ? 220 : 275,
-                this.instructionScreens[this.instructionIndex], instructionStyle));
+                instructionY,
+                this.instructionScreens[this.instructionIndex], instructionStyle)
+                .setOrigin(0, 0.5).setName('instructionBody'));
             if (this.instructionIndex === 2) this.showSurvivalThresholdExample();
         }
         this.createNextButton(640, 675, 'Next', () => {
@@ -756,12 +760,12 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showSurvivalCheckFeedback', () => this.showSurvivalCheckFeedback(message));
         this.clearQuestionScreen();
         this.addQuestionObject(this.add.rectangle(640, 360, 900, 320, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(250, 290, message, {
+        this.addQuestionObject(this.add.text(250, 345, message, {
             fontSize: '30px',
             color: '#000000',
             align: 'center',
             wordWrap: { width: 780 }
-        }));
+        }).setOrigin(0, 0.5).setName('survivalCheckFeedback'));
         this.createNextButton(640, 520, 'Start Task', () => {
             this.startFoodCollectionTask();
         }, this.phonePortrait ? 240 : 160);

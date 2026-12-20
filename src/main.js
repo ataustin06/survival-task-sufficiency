@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261220-person-instructions-v1';
+import Start from './scenes/Start.js?v=20261220-instruction-centering-v1';
 
 console.log('START IMPORTED:', Start);
 
