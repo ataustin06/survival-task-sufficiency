@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -795,9 +795,9 @@ export default class Start extends Phaser.Scene {
         this.selectedAvatar = null;
         this.foodCollectionNextShown = false;
         const baselineY = 360;
-        const personC = this.createHumanAvatar(730, baselineY, 'Person C', 1.3, 13382451, 0);
+        const personC = this.createHumanAvatar(730, baselineY, 'Person C', 1.24, 13382451, 0);
         const personB = this.createHumanAvatar(450, baselineY, 'Person B', 1.24, 3368652, 0);
-        const personA = this.createHumanAvatar(170, baselineY, 'Person A', 1.18, 3381606, 0);
+        const personA = this.createHumanAvatar(170, baselineY, 'Person A', 1.24, 3381606, 0);
         this.avatars.push(personC, personB, personA);
     }
     drawTree() {
@@ -1044,7 +1044,7 @@ export default class Start extends Phaser.Scene {
             person.setDepth(10);
         });
         avatar.setDepth(100);
-        avatar.selectionBox = this.add.rectangle(avatar.x + 28 * avatar.basketScale, avatar.y + 40 * avatar.basketScale, 150 * avatar.basketScale, 240 * avatar.basketScale, 0, 0);
+        avatar.selectionBox = this.add.rectangle(avatar.x + 28 * avatar.basketScale, avatar.y + 7.5 * avatar.basketScale, 150 * avatar.basketScale, 195 * avatar.basketScale, 0, 0);
         avatar.selectionBox._portraitPositioned = true;
         avatar.selectionBox.setStrokeStyle(4, 0);
         avatar.selectionBox.setDepth(99);
@@ -1078,7 +1078,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person C',
                 x: 1000,
-                scale: 1.28,
+                scale: 1.2,
                 color: 13382451,
                 foodAmount: fixedFood.personC
             },
@@ -1092,7 +1092,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person A',
                 x: 230,
-                scale: 1.12,
+                scale: 1.2,
                 color: 3381606,
                 foodAmount: fixedFood.personA
             }
@@ -1110,6 +1110,13 @@ export default class Start extends Phaser.Scene {
             });
             this.countingPersonSelectors[person.label] = selector;
             this.addQuestionObject(selector);
+            // Keep the original click target, but draw its outline above the name.
+            const outlineY = (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 7.5 * person.scale;
+            const outline = this.add.rectangle(selectorX, outlineY, 150 * person.scale, 195 * person.scale, 16777215, 0);
+            outline._portraitPositioned = this.phonePortrait;
+            outline.setDepth(5);
+            selector.feedbackOutline = outline;
+            this.addQuestionObject(outline);
             this.createCountingFoodPieces(person.x, baselineY, person.scale, person.foodAmount, person.label);
         });
         this.blanket = this.add.rectangle(640, 425, 420, 115, 14216447);
@@ -1167,11 +1174,11 @@ export default class Start extends Phaser.Scene {
         this.countingSelectedPerson = personLabel;
         Object.entries(this.countingPersonSelectors).forEach(([label, selector]) => {
             if (this.countingPersonCompleted[label]) {
-                selector.setStrokeStyle(3, 7829367, 1);
+                selector.feedbackOutline.setStrokeStyle(3, 7829367, 1);
             } else if (label === personLabel) {
-                selector.setStrokeStyle(5, 1797946, 1);
+                selector.feedbackOutline.setStrokeStyle(5, 1797946, 1);
             } else {
-                selector.setStrokeStyle(0, 1797946, 0);
+                selector.feedbackOutline.setStrokeStyle(0, 1797946, 0);
             }
         });
         this.countingInstructionText.setText(`${ personLabel } selected. Now click the blanket.`);
@@ -1203,9 +1210,9 @@ export default class Start extends Phaser.Scene {
         this.countingSelectedPerson = null;
         Object.entries(this.countingPersonSelectors).forEach(([label, selector]) => {
             if (this.countingPersonCompleted[label]) {
-                selector.setStrokeStyle(3, 7829367, 1);
+                selector.feedbackOutline.setStrokeStyle(3, 7829367, 1);
             } else {
-                selector.setStrokeStyle(0, 1797946, 0);
+                selector.feedbackOutline.setStrokeStyle(0, 1797946, 0);
             }
         });
         this.showTotalFoodCountNextButtonIfReady();
@@ -1417,13 +1424,13 @@ export default class Start extends Phaser.Scene {
         this.addQuestionObject(this.equalDivisionBlanketLabel);
         const baselineY = 430;
         this.equalDivisionBaselineY = baselineY;
-        this.addQuestionObject(this.createStaticHumanAvatar(1020, baselineY, 'Person C', 1.2, 13382451, 0));
+        this.addQuestionObject(this.createStaticHumanAvatar(1020, baselineY, 'Person C', 1.12, 13382451, 0));
         this.addQuestionObject(this.createStaticHumanAvatar(640, baselineY, 'Person B', 1.12, 3368652, 0));
-        this.addQuestionObject(this.createStaticHumanAvatar(260, baselineY, 'Person A', 1.04, 3381606, 0));
+        this.addQuestionObject(this.createStaticHumanAvatar(260, baselineY, 'Person A', 1.12, 3381606, 0));
         this.createEqualDivisionFoodPieces(totalFood);
         if (restoreOriginal) {
             const counts = [fixedFood.personC, fixedFood.personB, fixedFood.personA];
-            const scales = [1.2, 1.12, 1.04];
+            const scales = [1.12, 1.12, 1.12];
             const centers = [1020, 640, 260];
             let foodIndex = 0;
             roleLabels.forEach((role, index) => {
@@ -1449,9 +1456,9 @@ export default class Start extends Phaser.Scene {
             }
             const basketPositions = {
                 'Person C': {
-                    x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.2),
-                    y: (this.phonePortrait ? this.portraitY(this.equalDivisionBaselineY) : this.equalDivisionBaselineY) + 31 * 1.2,
-                    scale: 1.2
+                    x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.12),
+                    y: (this.phonePortrait ? this.portraitY(this.equalDivisionBaselineY) : this.equalDivisionBaselineY) + 31 * 1.12,
+                    scale: 1.12
                 },
                 'Person B': {
                     x: (this.phonePortrait ? this.portraitX(640) : 640) + this.getBasketAnchorX(1.12),
@@ -1459,9 +1466,9 @@ export default class Start extends Phaser.Scene {
                     scale: 1.12
                 },
                 'Person A': {
-                    x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.04),
-                    y: (this.phonePortrait ? this.portraitY(this.equalDivisionBaselineY) : this.equalDivisionBaselineY) + 31 * 1.04,
-                    scale: 1.04
+                    x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.12),
+                    y: (this.phonePortrait ? this.portraitY(this.equalDivisionBaselineY) : this.equalDivisionBaselineY) + 31 * 1.12,
+                    scale: 1.12
                 }
             };
             this.equalDivisionFoods.forEach((food, index) => {
@@ -1542,9 +1549,9 @@ export default class Start extends Phaser.Scene {
         );
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
-        this.addQuestionObject(this.createStaticHumanAvatar(980, 115, 'Person C', 0.78, 13382451, fixedFood.personC));
+        this.addQuestionObject(this.createStaticHumanAvatar(980, 115, 'Person C', 0.72, 13382451, fixedFood.personC));
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, 'Person B', 0.72, 3368652, fixedFood.personB));
-        this.addQuestionObject(this.createStaticHumanAvatar(260, 115, 'Person A', 0.66, 3381606, fixedFood.personA));
+        this.addQuestionObject(this.createStaticHumanAvatar(260, 115, 'Person A', 0.72, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 455, 1180, 320, 16777215).setStrokeStyle(4, 0));
         this.addQuestionObject(this.add.text(640, 350, 'If these were the only two options, which would be better for the group as a whole?', {
             fontSize: '27px',
@@ -1565,9 +1572,9 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showGroupDistributionPreferenceQuestion');
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
-        this.addQuestionObject(this.createStaticHumanAvatar(980, 115, 'Person C', 0.78, 13382451, fixedFood.personC));
+        this.addQuestionObject(this.createStaticHumanAvatar(980, 115, 'Person C', 0.72, 13382451, fixedFood.personC));
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, 'Person B', 0.72, 3368652, fixedFood.personB));
-        this.addQuestionObject(this.createStaticHumanAvatar(260, 115, 'Person A', 0.66, 3381606, fixedFood.personA));
+        this.addQuestionObject(this.createStaticHumanAvatar(260, 115, 'Person A', 0.72, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 440, 1180, 390, 16777215).setStrokeStyle(4, 0));
         this.addQuestionObject(this.add.text(640, 320, 'If these were the only two options, should the group divide the food equally among its members, or should each person keep the food they collected?', {
             fontSize: '27px',
@@ -1643,7 +1650,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person C',
                 x: 1020,
-                scale: 1.2,
+                scale: 1.12,
                 color: 13382451,
                 foodAmount: fixedFood.personC
             },
@@ -1657,7 +1664,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person A',
                 x: 260,
-                scale: 1.04,
+                scale: 1.12,
                 color: 3381606,
                 foodAmount: fixedFood.personA
             }
@@ -1686,9 +1693,9 @@ export default class Start extends Phaser.Scene {
         this.partialRedistributionBaselineY = baselineY;
         const basketPositions = {
             'Person C': {
-                x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.2),
-                y: (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 31 * 1.2,
-                scale: 1.2
+                x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.12),
+                y: (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 31 * 1.12,
+                scale: 1.12
             },
             'Person B': {
                 x: (this.phonePortrait ? this.portraitX(640) : 640) + this.getBasketAnchorX(1.12),
@@ -1696,9 +1703,9 @@ export default class Start extends Phaser.Scene {
                 scale: 1.12
             },
             'Person A': {
-                x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.04),
-                y: (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 31 * 1.04,
-                scale: 1.04
+                x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.12),
+                y: (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 31 * 1.12,
+                scale: 1.12
             }
         };
         const placeFood = (food, personLabel, pilePosition, total) => {
@@ -1792,9 +1799,9 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showPartialRedistributionPreferenceQuestion');
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
-        this.addQuestionObject(this.createStaticHumanAvatar(980, 125, 'Person C', 0.78, 13382451, fixedFood.personC));
+        this.addQuestionObject(this.createStaticHumanAvatar(980, 125, 'Person C', 0.72, 13382451, fixedFood.personC));
         this.addQuestionObject(this.createStaticHumanAvatar(640, 125, 'Person B', 0.72, 3368652, fixedFood.personB));
-        this.addQuestionObject(this.createStaticHumanAvatar(260, 125, 'Person A', 0.66, 3381606, fixedFood.personA));
+        this.addQuestionObject(this.createStaticHumanAvatar(260, 125, 'Person A', 0.72, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 455, 1080, 300, 16777215).setStrokeStyle(4, 0));
         this.addQuestionObject(this.add.text(640, 350, 'If these were the only two options, how should the group distribute the food?', {
             fontSize: '28px',
@@ -2083,9 +2090,9 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showFoodPriorityQuestion');
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
-        this.addQuestionObject(this.createStaticHumanAvatar(1000, 90, 'Person C', 0.82, 13382451, fixedFood.personC));
+        this.addQuestionObject(this.createStaticHumanAvatar(1000, 90, 'Person C', 0.74, 13382451, fixedFood.personC));
         this.addQuestionObject(this.createStaticHumanAvatar(640, 90, 'Person B', 0.74, 3368652, fixedFood.personB));
-        this.addQuestionObject(this.createStaticHumanAvatar(280, 90, 'Person A', 0.66, 3381606, fixedFood.personA));
+        this.addQuestionObject(this.createStaticHumanAvatar(280, 90, 'Person A', 0.74, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 435, 1120, this.phonePortrait ? 470 : 390, 16777215)).setStrokeStyle(4, 0);
         this.addQuestionObject(this.add.text(640, 310, 'Person A usually collects the least food and needs help to survive. Person C usually collects the most food and can contribute more to feeding the group. When deciding how to distribute food, whose interests should the group put first?', {
             fontSize: '24px',
@@ -2176,7 +2183,7 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showFloodPreparationQuestion');
         this.clearQuestionScreen();
         this.addQuestionObject(this.createStaticHumanAvatar(470, 115, '', 0.68, 13382451, 0, false));
-        this.addQuestionObject(this.createStaticHumanAvatar(640, 115, '', 0.64, 3368652, 0, false));
+        this.addQuestionObject(this.createStaticHumanAvatar(640, 115, '', 0.68, 3368652, 0, false));
         this.addQuestionObject(this.createStaticHumanAvatar(810, 115, '', 0.68, 3381606, 0, false));
         this.addQuestionObject(this.add.rectangle(640, 425, 1120, this.phonePortrait ? 480 : 430, 16777215)).setStrokeStyle(4, 0);
         this.addQuestionObject(this.add.text(640, 315, 'Should the group spend its time collecting more food now or preparing for future disasters?', {
@@ -2208,9 +2215,9 @@ export default class Start extends Phaser.Scene {
             // Spread the three group members across the available space while
             // leaving Person D separate. Their labels otherwise overlap on phones.
             [
-                {x: 100, label: 'Person A', scale: 0.66, color: 3381606},
+                {x: 100, label: 'Person A', scale: 0.72, color: 3381606},
                 {x: 235, label: 'Person B', scale: 0.72, color: 3368652},
-                {x: 370, label: 'Person C', scale: 0.78, color: 13382451}
+                {x: 370, label: 'Person C', scale: 0.72, color: 13382451}
             ].forEach(({x, label, scale, color}) => {
                 const person = this.createStaticHumanAvatar(x, 615, label, scale, color, 0, false, 107);
                 person._portraitPositioned = true;
@@ -2224,10 +2231,10 @@ export default class Start extends Phaser.Scene {
             visitorLabel.setFontSize(26).setY(107);
             this.addQuestionObject(visitor);
         } else {
-            this.addQuestionObject(this.createStaticHumanAvatar(535, 375, 'Person C', 0.78, 13382451, 0, false));
+            this.addQuestionObject(this.createStaticHumanAvatar(535, 375, 'Person C', 0.72, 13382451, 0, false));
             this.addQuestionObject(this.createStaticHumanAvatar(395, 355, 'Person B', 0.72, 3368652, 0, false));
             this.drawSmallFire(395, 525, 0.75);
-            this.addQuestionObject(this.createStaticHumanAvatar(240, 390, 'Person A', 0.66, 3381606, 0, false));
+            this.addQuestionObject(this.createStaticHumanAvatar(240, 390, 'Person A', 0.72, 3381606, 0, false));
             this.addQuestionObject(this.createPersonDOutstretchedAvatar(1050, 355, 'Person D', 0.66, 9067076));
         }
         this.createNextButton(640, 675, 'Next', () => {
@@ -2399,9 +2406,9 @@ export default class Start extends Phaser.Scene {
         this.enterRecordedScreen('showCooperationCompetitionQuestion');
         this.clearQuestionScreen();
         const fixedFood = this.getFixedFoodCounts();
-        this.addQuestionObject(this.createStaticHumanAvatar(1000, 115, 'Person C', 0.78, 13382451, fixedFood.personC));
+        this.addQuestionObject(this.createStaticHumanAvatar(1000, 115, 'Person C', 0.72, 13382451, fixedFood.personC));
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, 'Person B', 0.72, 3368652, fixedFood.personB));
-        this.addQuestionObject(this.createStaticHumanAvatar(280, 115, 'Person A', 0.66, 3381606, fixedFood.personA));
+        this.addQuestionObject(this.createStaticHumanAvatar(280, 115, 'Person A', 0.72, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 455, 1120, 360, 16777215)).setStrokeStyle(4, 0);
         this.addQuestionObject(this.add.text(640, 330, 'Do you think that the people in this group are probably more cooperative or competitive?', {
             fontSize: '28px',
@@ -2443,7 +2450,7 @@ export default class Start extends Phaser.Scene {
                 label: 'Person C',
                 key: 'personC',
                 x: 1020,
-                scale: 0.82,
+                scale: 0.76,
                 shirtColor: 13382451
             },
             {
@@ -2457,7 +2464,7 @@ export default class Start extends Phaser.Scene {
                 label: 'Person A',
                 key: 'personA',
                 x: 260,
-                scale: 0.7,
+                scale: 0.76,
                 shirtColor: 3381606
             }
         ];
@@ -2537,7 +2544,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person C',
                 x: 1020,
-                scale: 1.2,
+                scale: 1.12,
                 shirtColor: 13382451
             },
             {
@@ -2549,7 +2556,7 @@ export default class Start extends Phaser.Scene {
             {
                 label: 'Person A',
                 x: 260,
-                scale: 1.04,
+                scale: 1.12,
                 shirtColor: 3381606
             }
         ];
@@ -2561,8 +2568,8 @@ export default class Start extends Phaser.Scene {
         roles.forEach(role => {
             if (role.label === revealRole) {
                 const outlineX = (this.phonePortrait ? this.portraitX(role.x) : role.x) + 28 * role.scale;
-                const outlineY = (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 40 * role.scale;
-                const outline = this.add.rectangle(outlineX, outlineY, 150 * role.scale, 240 * role.scale, 16777215, 0);
+                const outlineY = (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 7.5 * role.scale;
+                const outline = this.add.rectangle(outlineX, outlineY, 150 * role.scale, 195 * role.scale, 16777215, 0);
                 outline._portraitPositioned = this.phonePortrait;
                 outline.setStrokeStyle(6, 1797946);
                 this.addQuestionObject(outline);
@@ -2744,10 +2751,10 @@ export default class Start extends Phaser.Scene {
     }
     getSelfInterestMoveInstruction() {
         const size = this.selfInterestMoveSize || 1;
-        return `Move up to ${size} ${size === 1 ? 'piece' : 'pieces'} at a time. Drag a fruit to another person.`;
+        return `Drag a piece, or tap it and then a person. Move up to ${size} at a time.`;
     }
     createSelfInterestMoveSizeControls() {
-        this.addQuestionObject(this.add.text(640, this.phonePortrait ? 505 : 612, 'Pieces per move', {
+        this.addQuestionObject(this.add.text(640, this.phonePortrait ? 520 : 612, 'Pieces per move', {
             fontSize: '17px',
             color: '#000000'
         }).setOrigin(0.5));
@@ -2755,13 +2762,13 @@ export default class Start extends Phaser.Scene {
         [1, 2, 4].forEach((size, index) => {
             const active = size === this.selfInterestMoveSize;
             const x = this.phonePortrait ? 420 + index * 220 : 560 + index * 80;
-            const button = this.add.rectangle(x, this.phonePortrait ? 550 : 645,
+            const button = this.add.rectangle(x, this.phonePortrait ? 565 : 645,
                 this.phonePortrait ? 100 : 70, this.phonePortrait ? 88 : 42,
                 active ? 0x17212b : 0xe6eaee);
             button.setStrokeStyle(2, 0);
             button.setInteractive({ useHandCursor: true });
             button.setDepth(1000);
-            const label = this.add.text(x, this.phonePortrait ? 550 : 645, String(size), {
+            const label = this.add.text(x, this.phonePortrait ? 565 : 645, String(size), {
                 fontSize: '22px',
                 color: active ? '#ffffff' : '#000000'
             }).setOrigin(0.5);
@@ -2884,9 +2891,9 @@ export default class Start extends Phaser.Scene {
     refreshSelfInterestFoodPositions() {
         const basketPositions = {
             'Person C': {
-                x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.2),
-                y: (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 31 * 1.2,
-                scale: 1.2
+                x: (this.phonePortrait ? this.portraitX(1020) : 1020) + this.getBasketAnchorX(1.12),
+                y: (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 31 * 1.12,
+                scale: 1.12
             },
             'Person B': {
                 x: (this.phonePortrait ? this.portraitX(640) : 640) + this.getBasketAnchorX(1.12),
@@ -2894,9 +2901,9 @@ export default class Start extends Phaser.Scene {
                 scale: 1.12
             },
             'Person A': {
-                x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.04),
-                y: (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 31 * 1.04,
-                scale: 1.04
+                x: (this.phonePortrait ? this.portraitX(260) : 260) + this.getBasketAnchorX(1.12),
+                y: (this.phonePortrait ? this.portraitY(this.selfInterestBaselineY) : this.selfInterestBaselineY) + 31 * 1.12,
+                scale: 1.12
             }
         };
         const pileCounts = {
