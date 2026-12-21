@@ -32,7 +32,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220_partial_rule_wording_20261220_responsibility_20261220',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220_partial_rule_wording_20261220_responsibility_20261220_cooperation_recommendation_20261220',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -2411,7 +2411,7 @@ export default class Start extends Phaser.Scene {
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, 'Person B', 0.72, 3368652, fixedFood.personB));
         this.addQuestionObject(this.createStaticHumanAvatar(280, 115, 'Person A', 0.72, 3381606, fixedFood.personA));
         this.addQuestionObject(this.add.rectangle(640, 455, 1120, 360, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(640, 330, 'Do you think that the people in this group are probably more cooperative or competitive?', {
+        this.addQuestionObject(this.add.text(640, this.phonePortrait ? 345 : 330, 'In this situation, when individuals in this group are trying to meet their food needs, should they rely more on cooperating or competing with one another?', {
             fontSize: '28px',
             color: '#000000',
             align: 'center',
@@ -2419,8 +2419,8 @@ export default class Start extends Phaser.Scene {
             lineSpacing: 6
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('cooperationCompetitionChoice', Phaser.Utils.Array.Shuffle([
-            'The people in this group are probably more competitive.',
-            'The people in this group are probably more cooperative.'
+            'People should rely more on competing with one another.',
+            'People should rely more on cooperating with one another.'
         ]));
         this.createAnswerButton(640, 455, answers[0], 'cooperationCompetitionChoice');
         this.createAnswerButton(640, 560, answers[1], 'cooperationCompetitionChoice');

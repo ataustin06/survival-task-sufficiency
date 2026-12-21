@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261220-responsibility-v1';
+import Start from './scenes/Start.js?v=20261220-cooperation-recommendation-v1';
 
 console.log('START IMPORTED:', Start);
 
