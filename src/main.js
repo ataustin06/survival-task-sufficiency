@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261220-equal-people-tap-v1';
+import Start from './scenes/Start.js?v=20261220-partial-rule-v1';
 
 console.log('START IMPORTED:', Start);
 

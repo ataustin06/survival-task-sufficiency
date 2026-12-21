@@ -1,3 +1,4 @@
+const PARTIAL_RULE_LABEL = 'People with more than 8 pieces share some of their extra food so as many people as possible have enough to survive.';
 // Match the National task's displayed punctuation without changing saved answers.
 function displayAnswerLabel(value) {
     const text = String(value).trimEnd();
@@ -31,7 +32,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220_partial_rule_wording_20261220',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -1562,7 +1563,7 @@ export default class Start extends Phaser.Scene {
         const answers = this.getStableAnswerOrder(variableName, Phaser.Utils.Array.Shuffle([
             equal
                 ? 'Divide the food equally among all three people.'
-                : 'Redistribute food so as many people as possible get at least 8 pieces.',
+                : PARTIAL_RULE_LABEL,
             'Let each person keep the food they collected.'
         ]));
         this.createAnswerButton(640, 455, answers[0], variableName);
@@ -1811,7 +1812,7 @@ export default class Start extends Phaser.Scene {
             lineSpacing: 8
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('partialRedistributionPreference', Phaser.Utils.Array.Shuffle([
-            'Redistribute food so as many people as possible get at least 8 pieces.',
+            PARTIAL_RULE_LABEL,
             'Let each person keep the food they collected.'
         ]));
         this.createAnswerButton(640, 455, answers[0], 'partialRedistributionPreference');
