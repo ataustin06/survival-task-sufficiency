@@ -2437,10 +2437,10 @@ export default class Start extends Phaser.Scene {
         const respondentRole = this.gameData.respondentRole;
         const fixedFood = this.getFixedFoodCounts();
         const respondentFood = {'Person C': fixedFood.personC, 'Person B': fixedFood.personB, 'Person A': fixedFood.personA}[respondentRole];
-        this.showFoodPolicyTransition('Consider your food', `Start again with Persons A, B, and C.\n\nFor this task, imagine you are ${respondentRole}. You have ${respondentFood} pieces of food.`, () => this.startSelfInterestAllocation(), 'Task 4', {
+        this.showFoodPolicyTransition('Consider your food', `Start again with Persons A, B, and C.\n\nFor this task, imagine you are ${respondentRole}. You have ${respondentFood} ${respondentFood === 1 ? 'piece' : 'pieces'} of food.`, () => this.startSelfInterestAllocation(), 'Task 4', {
             before: 'Start again with Persons A, B, and C.',
             focus: `For this task, imagine you are ${respondentRole}.`,
-            after: `You have ${respondentFood} pieces of food.`
+            after: `You have ${respondentFood} ${respondentFood === 1 ? 'piece' : 'pieces'} of food.`
         });
     }
     drawSelfInterestStartingRoles(highlightedRole) {

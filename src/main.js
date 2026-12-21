@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261220-cooperation-recommendation-v1';
+import Start from './scenes/Start.js?v=20261221-piece-grammar-v1';
 
 console.log('START IMPORTED:', Start);
 
