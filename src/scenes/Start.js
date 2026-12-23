@@ -1289,14 +1289,14 @@ export default class Start extends Phaser.Scene {
         fruit._portraitPositioned = this.phonePortrait;
         fruit.setDepth(20);
         if (!practice.completed) {
-            fruit.setStrokeStyle(practice.selected ? 5 : 3, 0x0066cc);
+            fruit.setStrokeStyle(practice.selected ? 5 : 3, 0x17202a);
             fruit.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
             this.input.setDraggable(fruit);
             fruit.on('pointerdown', () => { fruit.wasDragged = false; });
             fruit.on('pointerup', () => {
                 if (!fruit.wasDragged) {
                     practice.selected = true;
-                    fruit.setStrokeStyle(5, 0x0066cc);
+                    fruit.setStrokeStyle(5, 0x17202a);
                     statusText.setText('Selected. Now tap Person 2.');
                 }
             });
