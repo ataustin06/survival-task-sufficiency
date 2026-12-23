@@ -2186,7 +2186,7 @@ export default class Start extends Phaser.Scene {
         this.addQuestionObject(this.createStaticHumanAvatar(640, 115, '', 0.68, 3368652, 0, false));
         this.addQuestionObject(this.createStaticHumanAvatar(810, 115, '', 0.68, 3381606, 0, false));
         this.addQuestionObject(this.add.rectangle(640, 425, 1120, this.phonePortrait ? 480 : 430, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(640, 315, 'Should the group spend its time collecting more food now or preparing for future disasters?', {
+        this.addQuestionObject(this.add.text(640, 315, 'Should the group spend its time collecting more food now or preparing for possible future disasters?', {
             fontSize: '29px',
             color: '#000000',
             align: 'center',
@@ -2195,10 +2195,10 @@ export default class Start extends Phaser.Scene {
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('floodPreparationChoice', Phaser.Utils.Array.Shuffle([
             'Collect more food now.',
-            'Prepare for future disasters.'
+            'Prepare for possible future disasters.'
         ]));
-        this.createAnswerButton(640, 455, answers[0], 'floodPreparationChoice');
-        this.createAnswerButton(640, 555, answers[1], 'floodPreparationChoice');
+        this.createAnswerButton(640, 455, answers[0], 'floodPreparationChoice', answers[0] === 'Prepare for possible future disasters.' ? 'Prepare for future disasters.' : answers[0]);
+        this.createAnswerButton(640, 555, answers[1], 'floodPreparationChoice', answers[1] === 'Prepare for possible future disasters.' ? 'Prepare for future disasters.' : answers[1]);
     }
     showPersonDInstructionScreen(nextQuestion = () => this.showPersonDShareQuestion()) {
         this.enterRecordedScreen('showPersonDInstructionScreen', () => this.showPersonDInstructionScreen(nextQuestion));
