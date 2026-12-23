@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261222-blue-selection-v1';
+import Start from './scenes/Start.js?v=20261223-persond-last-v1';
 
 console.log('START IMPORTED:', Start);
 

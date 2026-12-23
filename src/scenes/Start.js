@@ -2156,13 +2156,11 @@ export default class Start extends Phaser.Scene {
         if (!this.gameData.economicPrincipleOrder) {
             const principleBlocks = Phaser.Utils.Array.Shuffle([
                 'personalVsGroupResponsibility', 'fairRuleChoice', 'foodPriorityChoice',
-                'workBreakChoice', 'floodPreparationChoice', 'personDBlock',
+                'workBreakChoice', 'floodPreparationChoice',
                 'cooperationCompetitionChoice'
             ]);
             const personDOrder = Phaser.Utils.Array.Shuffle([...personDQuestions]);
-            this.gameData.economicPrincipleOrder = principleBlocks.flatMap(key =>
-                key === 'personDBlock' ? personDOrder : [key]
-            );
+            this.gameData.economicPrincipleOrder = [...principleBlocks, ...personDOrder];
         }
         this.economicPrincipleIndex = index;
         const screens = {
