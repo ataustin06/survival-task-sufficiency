@@ -2114,7 +2114,7 @@ export default class Start extends Phaser.Scene {
     showWorkBreakQuestion() {
         this.enterRecordedScreen('showWorkBreakQuestion');
         this.clearQuestionScreen();
-        this.addQuestionObject(this.add.rectangle(640, 370, 1120, this.phonePortrait ? 450 : 410, 16777215)).setStrokeStyle(4, 0);
+        this.addQuestionObject(this.add.rectangle(640, this.phonePortrait ? 390 : 370, 1120, this.phonePortrait ? 500 : 410, 16777215)).setStrokeStyle(4, 0);
         this.addQuestionObject(this.add.text(640, 255, 'Should the group have a rule that lets people take a few days off from collecting food when they need to and still get enough food from the group to survive?', {
             fontSize: '27px',
             color: '#000000',
@@ -2123,11 +2123,16 @@ export default class Start extends Phaser.Scene {
             lineSpacing: 6
         }).setOrigin(0.5));
         const answers = this.getStableAnswerOrder('workBreakChoice', Phaser.Utils.Array.Shuffle([
-            'Yes, the group should have a rule that guarantees enough food to survive when someone needs time off.',
-            'No, the group should not have a rule that guarantees enough food to survive when someone needs time off.'
+            'Yes, the group should have a rule that lets people take time off when they need it and still get enough food to survive.',
+            'No, the group should not have a rule that lets people take time off when they need it and still get enough food to survive.'
         ]));
-        this.createAnswerButton(640, 380, answers[0], 'workBreakChoice');
-        this.createAnswerButton(640, 495, answers[1], 'workBreakChoice');
+        // Preserve the historical saved values while recording the displayed labels.
+        const savedAnswers = {
+            'Yes, the group should have a rule that lets people take time off when they need it and still get enough food to survive.': 'Yes, the group should have a rule that guarantees enough food to survive when someone needs time off.',
+            'No, the group should not have a rule that lets people take time off when they need it and still get enough food to survive.': 'No, the group should not have a rule that guarantees enough food to survive when someone needs time off.'
+        };
+        this.createAnswerButton(640, this.phonePortrait ? 410 : 380, answers[0], 'workBreakChoice', savedAnswers[answers[0]]);
+        this.createAnswerButton(640, this.phonePortrait ? 565 : 495, answers[1], 'workBreakChoice', savedAnswers[answers[1]]);
     }
     createTiredHumanAvatar(x, y, label, scale, shirtColor) {
         const person = this.add.container(x, y);
