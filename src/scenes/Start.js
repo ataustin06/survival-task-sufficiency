@@ -1245,6 +1245,7 @@ export default class Start extends Phaser.Scene {
         this.clearQuestionScreen();
         this.clearGameObjects();
         const practice = this.foodMovePractice;
+        this.input.dragDistanceThreshold = 6;
         this.addQuestionObject(this.add.rectangle(640, 360, 1120, 650, 16777215).setStrokeStyle(3, 0));
         this.addQuestionObject(this.add.text(640, 105, 'Practice moving food', {
             fontSize: '30px', color: '#000000', align: 'center', wordWrap: { width: 980 }
@@ -1276,6 +1277,10 @@ export default class Start extends Phaser.Scene {
             if (practice.selected && !practice.completed) this.completeFoodMovePractice();
         });
         this.addQuestionObject(target);
+        const statusText = this.add.text(640, 565,
+            practice.completed ? 'Good. You moved one piece of food.' : practice.selected ? 'Selected. Now tap Person 2.' : 'Move the outlined piece to Person 2 to continue.', {
+                fontSize: '22px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
+            }).setOrigin(0.5);
         const holder = practice.completed ? people[1] : people[0];
         const offset = this.getBasketFoodOffset(0, scale, 1);
         const fruitX = (this.phonePortrait ? this.portraitX(holder.x) : holder.x) + this.getBasketAnchorX(scale) + offset.x;
@@ -1284,17 +1289,18 @@ export default class Start extends Phaser.Scene {
         fruit._portraitPositioned = this.phonePortrait;
         fruit.setDepth(20);
         if (!practice.completed) {
-            fruit.setStrokeStyle(3, 0x0066cc);
+            fruit.setStrokeStyle(practice.selected ? 5 : 3, 0x0066cc);
             fruit.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
             this.input.setDraggable(fruit);
             fruit.on('pointerdown', () => { fruit.wasDragged = false; });
             fruit.on('pointerup', () => {
                 if (!fruit.wasDragged) {
                     practice.selected = true;
-                    fruit.setStrokeStyle(3, 0x0066cc);
+                    fruit.setStrokeStyle(5, 0x0066cc);
+                    statusText.setText('Selected. Now tap Person 2.');
                 }
             });
-            fruit.on('dragstart', () => { practice.selected = false; fruit.wasDragged = true; fruit.setDepth(100); });
+            fruit.on('dragstart', () => { practice.selected = false; fruit.wasDragged = true; fruit.setDepth(100); statusText.setText('Move the outlined piece to Person 2 to continue.'); });
             fruit.on('drag', (pointer, dragX, dragY) => { fruit.x = dragX; fruit.y = dragY; });
             fruit.on('dragend', pointer => {
                 const release = pointer.positionToCamera(this.cameras.main);
@@ -1307,10 +1313,7 @@ export default class Start extends Phaser.Scene {
             });
         }
         this.addQuestionObject(fruit);
-        this.addQuestionObject(this.add.text(640, 565,
-            practice.completed ? 'Good. You moved one piece of food.' : 'Move the outlined piece to Person 2 to continue.', {
-                fontSize: '22px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
-            }).setOrigin(0.5));
+        this.addQuestionObject(statusText);
         if (practice.completed) this.createNextButton(640, 675, 'Next', () => this.showFoodMoveSizeExplanation());
     }
     completeFoodMovePractice() {

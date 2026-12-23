@@ -1,6 +1,6 @@
 console.log('MAIN.JS LOADED');
 
-import Start from './scenes/Start.js?v=20261222-survival-move-practice-v1';
+import Start from './scenes/Start.js?v=20261222-practice-tap-fix-v1';
 
 console.log('START IMPORTED:', Start);
 
