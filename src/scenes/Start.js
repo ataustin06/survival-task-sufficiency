@@ -270,7 +270,7 @@ export default class Start extends Phaser.Scene {
                     const selected = this.selfInterestFoods.find(food => food.assignedPerson === selectedFoodPerson);
                     if (selected) {
                         this.selectedSelfInterestFood = selected;
-                        selected.setStrokeStyle(3, 0x0066cc);
+                        selected.setStrokeStyle(5, 0x0066cc);
                     }
                 }
             } else {
@@ -1047,7 +1047,7 @@ export default class Start extends Phaser.Scene {
         avatar.setDepth(100);
         avatar.selectionBox = this.add.rectangle(avatar.x + 28 * avatar.basketScale, avatar.y + 7.5 * avatar.basketScale, 150 * avatar.basketScale, 195 * avatar.basketScale, 0, 0);
         avatar.selectionBox._portraitPositioned = true;
-        avatar.selectionBox.setStrokeStyle(4, 0);
+        avatar.selectionBox.setStrokeStyle(5, 0x0066cc);
         avatar.selectionBox.setDepth(99);
         this.addGameObject(avatar.selectionBox);
     }
@@ -1169,6 +1169,10 @@ export default class Start extends Phaser.Scene {
     selectPersonForFoodDump(personLabel) {
         if (this.countingPersonCompleted[personLabel]) {
             this.countingSelectedPerson = null;
+            Object.entries(this.countingPersonSelectors).forEach(([label, selector]) => {
+                if (this.countingPersonCompleted[label]) selector.feedbackOutline.setStrokeStyle(3, 7829367, 1);
+                else selector.feedbackOutline.setStrokeStyle(0, 1797946, 0);
+            });
             this.countingInstructionText.setText(`${ personLabel }'s food has already been counted.`);
             return;
         }
@@ -1177,7 +1181,7 @@ export default class Start extends Phaser.Scene {
             if (this.countingPersonCompleted[label]) {
                 selector.feedbackOutline.setStrokeStyle(3, 7829367, 1);
             } else if (label === personLabel) {
-                selector.feedbackOutline.setStrokeStyle(5, 1797946, 1);
+                selector.feedbackOutline.setStrokeStyle(5, 0x0066cc, 1);
             } else {
                 selector.feedbackOutline.setStrokeStyle(0, 1797946, 0);
             }
@@ -1278,7 +1282,7 @@ export default class Start extends Phaser.Scene {
         });
         this.addQuestionObject(target);
         const statusText = this.add.text(640, 565,
-            practice.completed ? 'Good. You moved one piece of food.' : practice.selected ? 'Selected. Now tap Person 2.' : 'Move the outlined piece to Person 2 to continue.', {
+            practice.completed ? 'Good. You moved one piece of food.' : 'Move the outlined piece to Person 2 to continue.', {
                 fontSize: '22px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
             }).setOrigin(0.5);
         const holder = practice.completed ? people[1] : people[0];
@@ -1289,15 +1293,14 @@ export default class Start extends Phaser.Scene {
         fruit._portraitPositioned = this.phonePortrait;
         fruit.setDepth(20);
         if (!practice.completed) {
-            fruit.setStrokeStyle(practice.selected ? 5 : 3, 0x17202a);
+            fruit.setStrokeStyle(practice.selected ? 5 : 1.25, practice.selected ? 0x0066cc : 0);
             fruit.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
             this.input.setDraggable(fruit);
             fruit.on('pointerdown', () => { fruit.wasDragged = false; });
             fruit.on('pointerup', () => {
                 if (!fruit.wasDragged) {
                     practice.selected = true;
-                    fruit.setStrokeStyle(5, 0x17202a);
-                    statusText.setText('Selected. Now tap Person 2.');
+                    fruit.setStrokeStyle(5, 0x0066cc);
                 }
             });
             fruit.on('dragstart', () => { practice.selected = false; fruit.wasDragged = true; fruit.setDepth(100); statusText.setText('Move the outlined piece to Person 2 to continue.'); });
@@ -2731,7 +2734,7 @@ export default class Start extends Phaser.Scene {
                     if (source) {
                         this.clearSelfInterestFoodSelection();
                         this.selectedSelfInterestFood = source;
-                        source.setStrokeStyle(3, 0x0066cc);
+                        source.setStrokeStyle(5, 0x0066cc);
                     }
                 }
             });
@@ -2831,7 +2834,7 @@ export default class Start extends Phaser.Scene {
             const x = this.phonePortrait ? 360 : (cardIndex === 0 ? 325 : 955);
             const y = this.phonePortrait ? (cardIndex === 0 ? 410 : 900) : 405;
             const card = this.add.rectangle(x, y, cardWidth, cardHeight, 0xffffff)
-                .setStrokeStyle(this.gameData[variableName] === option.code ? 5 : 2, 0x263238)
+                .setStrokeStyle(this.gameData[variableName] === option.code ? 5 : 2, this.gameData[variableName] === option.code ? 0x0066cc : 0x263238)
                 .setInteractive({useHandCursor: true});
             addNative(card);
             cards.push(card);
@@ -2902,7 +2905,7 @@ export default class Start extends Phaser.Scene {
             const x = this.phonePortrait ? 420 + index * 220 : 560 + index * 80;
             const button = this.add.rectangle(x, this.phonePortrait ? 565 : 645,
                 this.phonePortrait ? 100 : 70, this.phonePortrait ? 88 : 42,
-                active ? 0x17212b : 0xe6eaee);
+                active ? 0x0066cc : 0xe6eaee);
             button.setStrokeStyle(2, 0);
             button.setInteractive({ useHandCursor: true });
             button.setDepth(1000);
@@ -2919,7 +2922,7 @@ export default class Start extends Phaser.Scene {
                 this.selfInterestMoveSize = size;
                 controls.forEach(control => {
                     const selected = control.size === size;
-                    control.button.setFillStyle(selected ? 0x17212b : 0xe6eaee);
+                    control.button.setFillStyle(selected ? 0x0066cc : 0xe6eaee);
                     control.label.setColor(selected ? '#ffffff' : '#000000');
                 });
                 this.clearSelfInterestFoodSelection();
@@ -2960,7 +2963,7 @@ export default class Start extends Phaser.Scene {
                     } else {
                         this.clearSelfInterestFoodSelection();
                         this.selectedSelfInterestFood = food;
-                        food.setStrokeStyle(3, 0x0066cc);
+                        food.setStrokeStyle(5, 0x0066cc);
                         this.selfInterestSummaryText.setText(this.getSelfInterestMoveInstruction());
                     }
                 });
@@ -3467,7 +3470,7 @@ export default class Start extends Phaser.Scene {
         const previousAnswer = variableName === 'manipulationCheckChoice'
             ? { yes: 'Yes', no: 'No', not_sure: 'Not sure' }[this.gameData[variableName]]
             : this.gameData[variableName];
-        button.setStrokeStyle(previousAnswer === value ? 5 : 2, 0);
+        button.setStrokeStyle(previousAnswer === value ? 5 : 2, previousAnswer === value ? 0x0066cc : 0);
         button.setInteractive(new Phaser.Geom.Rectangle(0, 0, button.width, button.height), Phaser.Geom.Rectangle.Contains);
         button.setDepth(1);
         text.setDepth(2);
@@ -3482,7 +3485,7 @@ export default class Start extends Phaser.Scene {
             this.answerButtons[variableName].forEach(choice => {
                 choice.setStrokeStyle(2, 0);
             });
-            button.setStrokeStyle(5, 0);
+            button.setStrokeStyle(5, 0x0066cc);
             this.gameData[variableName] = value;
             console.log('Saved answer:', variableName, value);
             if (variableName === 'equalDivisionOutcomeChoice') {
