@@ -1218,12 +1218,143 @@ export default class Start extends Phaser.Scene {
         });
         this.showTotalFoodCountNextButtonIfReady();
     }
+    // Practice has its own local state and never changes the real allocation.
+    showFoodMovePractice() {
+        if (this.activeTimingScreen === 'showDistributionDisplay') {
+            const previous = this.navigationHistory[this.navigationIndex];
+            if (previous && previous.name === 'showDistributionDisplay') {
+                const completed = { ...this.countingPersonCompleted };
+                const dumps = this.gameData.totalFoodCountPersonDumps;
+                previous.render = () => {
+                    this.showDistributionDisplay();
+                    Object.entries(completed).forEach(([person, done]) => {
+                        if (done) {
+                            this.selectPersonForFoodDump(person);
+                            this.dumpSelectedPersonFoodToBlanket();
+                        }
+                    });
+                    this.gameData.totalFoodCountPersonDumps = dumps;
+                };
+            }
+        }
+        this.foodMovePractice ||= { completed: false, selected: false };
+        this.enterRecordedScreen('practice_food_move', () => this.showFoodMovePractice());
+        this.drawFoodMovePractice();
+    }
+    drawFoodMovePractice() {
+        this.clearQuestionScreen();
+        this.clearGameObjects();
+        const practice = this.foodMovePractice;
+        this.addQuestionObject(this.add.rectangle(640, 360, 1120, 650, 16777215).setStrokeStyle(3, 0));
+        this.addQuestionObject(this.add.text(640, 105, 'Practice moving food', {
+            fontSize: '30px', color: '#000000', align: 'center', wordWrap: { width: 980 }
+        }).setOrigin(0.5));
+        this.addQuestionObject(this.add.text(640, 180,
+            'Drag the outlined piece from Person 1 to Person 2, or tap the piece and then Person 2.', {
+                fontSize: '25px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
+            }).setOrigin(0.5));
+        this.addQuestionObject(this.add.text(640, this.phonePortrait ? 250 : 235,
+            "This is practice. It will not change the group's food.", {
+                fontSize: '22px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
+            }).setOrigin(0.5));
+        const people = [
+            { label: 'Person 1', x: 400, color: 3381606 },
+            { label: 'Person 2', x: 880, color: 3368652 }
+        ];
+        const baselineY = 350;
+        const scale = 1.2;
+        people.forEach(person => {
+            this.addQuestionObject(this.createStaticHumanAvatar(person.x, baselineY, person.label, scale, person.color, 0));
+        });
+        const targetX = (this.phonePortrait ? this.portraitX(people[1].x) : people[1].x) + 42;
+        const targetY = this.phonePortrait ? this.portraitY(baselineY) : baselineY;
+        const targetWidth = this.phonePortrait ? 200 : 240;
+        const target = this.add.zone(targetX, targetY, targetWidth, 330).setRectangleDropZone(targetWidth, 330);
+        target._portraitPositioned = this.phonePortrait;
+        target.setInteractive({ useHandCursor: true });
+        target.on('pointerup', () => {
+            if (practice.selected && !practice.completed) this.completeFoodMovePractice();
+        });
+        this.addQuestionObject(target);
+        const holder = practice.completed ? people[1] : people[0];
+        const offset = this.getBasketFoodOffset(0, scale, 1);
+        const fruitX = (this.phonePortrait ? this.portraitX(holder.x) : holder.x) + this.getBasketAnchorX(scale) + offset.x;
+        const fruitY = (this.phonePortrait ? this.portraitY(baselineY) : baselineY) + 31 * scale + offset.y;
+        const fruit = this.createFoodFruit(fruitX, fruitY, this.basketFruitScale(scale));
+        fruit._portraitPositioned = this.phonePortrait;
+        fruit.setDepth(20);
+        if (!practice.completed) {
+            fruit.setStrokeStyle(3, 0x0066cc);
+            fruit.setInteractive({hitArea: new Phaser.Geom.Circle(6, 8, 49), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true});
+            this.input.setDraggable(fruit);
+            fruit.on('pointerdown', () => { fruit.wasDragged = false; });
+            fruit.on('pointerup', () => {
+                if (!fruit.wasDragged) {
+                    practice.selected = true;
+                    fruit.setStrokeStyle(3, 0x0066cc);
+                }
+            });
+            fruit.on('dragstart', () => { practice.selected = false; fruit.wasDragged = true; fruit.setDepth(100); });
+            fruit.on('drag', (pointer, dragX, dragY) => { fruit.x = dragX; fruit.y = dragY; });
+            fruit.on('dragend', pointer => {
+                const release = pointer.positionToCamera(this.cameras.main);
+                if (Phaser.Geom.Rectangle.Contains(target.getBounds(), release.x, release.y)) {
+                    this.completeFoodMovePractice();
+                } else {
+                    practice.selected = false;
+                    this.drawFoodMovePractice();
+                }
+            });
+        }
+        this.addQuestionObject(fruit);
+        this.addQuestionObject(this.add.text(640, 565,
+            practice.completed ? 'Good. You moved one piece of food.' : 'Move the outlined piece to Person 2 to continue.', {
+                fontSize: '22px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
+            }).setOrigin(0.5));
+        if (practice.completed) this.createNextButton(640, 675, 'Next', () => this.showFoodMoveSizeExplanation());
+    }
+    completeFoodMovePractice() {
+        if (this.foodMovePractice.completed) return;
+        this.foodMovePractice.completed = true;
+        this.foodMovePractice.selected = false;
+        this.drawFoodMovePractice();
+    }
+    showFoodMoveSizeExplanation() {
+        this.enterRecordedScreen('practice_food_move_size', () => this.showFoodMoveSizeExplanation());
+        this.clearQuestionScreen();
+        this.clearGameObjects();
+        this.addQuestionObject(this.add.rectangle(640, 360, 1120, 650, 16777215).setStrokeStyle(3, 0));
+        this.addQuestionObject(this.add.text(640, 105, 'Pieces per move', {
+            fontSize: '30px', color: '#000000', align: 'center', wordWrap: { width: 980 }
+        }).setOrigin(0.5));
+        this.addQuestionObject(this.add.text(640, 245,
+            'Choose 1, 2, or 4 pieces per move.\n\nDrag a piece, or tap a piece and then a person. Up to that many pieces will move. If there are fewer, only the available pieces will move.', {
+                fontSize: '25px', color: '#000000', align: 'center', wordWrap: { width: 980 }, lineSpacing: 6
+            }).setOrigin(0.5));
+        [1, 2, 4].forEach((amount, index) => {
+            const x = 360 + index * 280;
+            this.addQuestionObject(this.add.rectangle(x, 445, 130, 58, 14540253).setStrokeStyle(2, 0));
+            this.addQuestionObject(this.add.text(x, 445, String(amount), {
+                fontSize: '24px', color: '#000000', align: 'center'
+            }).setOrigin(0.5));
+            const centerX = this.phonePortrait ? this.portraitX(x) : x;
+            const centerY = this.phonePortrait ? this.portraitY(510) : 510;
+            for (let i = 0; i < amount; i++) {
+                const fruit = this.createFoodFruit(centerX + (i - (amount - 1) / 2) * 18, centerY, 1.05);
+                fruit._portraitPositioned = this.phonePortrait;
+                this.addQuestionObject(fruit);
+            }
+        });
+        this.createNextButton(640, 675, 'Next', () => {
+            this.showFoodPolicyTransition('Arrange food', 'First, choose how to arrange the food among the members of the group.', () => this.startSelfInterestAllocation('initial'), 'Task 1');
+        });
+    }
     showTotalFoodCountNextButtonIfReady() {
         if (this.blanketFoodCount === this.totalFoodToCount && !this.distributionNextShown) {
             this.distributionNextShown = true;
             this.time.delayedCall(100, () => {
                 this.createNextButton(640, 675, 'Next', () => {
-                    this.showFoodPolicyTransition('Arrange food', 'First, choose how to arrange the food among the members of the group.', () => this.startSelfInterestAllocation('initial'), 'Task 1');
+                    this.showFoodMovePractice();
                 });
             });
         }
@@ -1339,7 +1470,7 @@ export default class Start extends Phaser.Scene {
                             this.distributionNextShown = true;
                             this.time.delayedCall(100, () => {
                                 this.createNextButton(640, 675, 'Next', () => {
-                                    this.showFoodPolicyTransition('Arrange food', 'First, choose how to arrange the food among the members of the group.', () => this.startSelfInterestAllocation('initial'), 'Task 1');
+                                    this.showFoodMovePractice();
                                 });
                             });
                         }
