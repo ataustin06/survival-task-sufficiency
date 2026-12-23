@@ -2755,8 +2755,7 @@ export default class Start extends Phaser.Scene {
         });
     }
     getSelfInterestMoveInstruction() {
-        const size = this.selfInterestMoveSize || 1;
-        return `Drag a piece, or tap it and then a person. Move up to ${size} at a time.`;
+        return 'Drag a piece, or tap it and then a person. Choose 1, 2, or 4 pieces to move at a time.';
     }
     createSelfInterestMoveSizeControls() {
         this.addQuestionObject(this.add.text(640, this.phonePortrait ? 520 : 612, 'Pieces per move', {
