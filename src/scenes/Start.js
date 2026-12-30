@@ -2171,7 +2171,7 @@ export default class Start extends Phaser.Scene {
             floodPreparationChoice: () => this.showFloodPreparationQuestion(),
             personDShareChoice: () => this.showPersonDShareQuestion(),
             personDEmpathyChoice: () => this.showPersonDEmpathyQuestion(),
-            cooperationCompetitionChoice: () => this.showCooperationCompetitionInstructionScreen()
+            cooperationCompetitionChoice: () => this.showCooperationCompetitionQuestion()
         };
         const key = this.gameData.economicPrincipleOrder[index];
         if (!key) { this.showSelfInterestAssignmentScreen(); return; }
@@ -2458,21 +2458,6 @@ export default class Start extends Phaser.Scene {
         this.createAnswerButton(640, 540, answers[1], 'personDEmpathyChoice');
 
         ;
-    }
-    showCooperationCompetitionInstructionScreen() {
-        this.enterRecordedScreen('showCooperationCompetitionInstructionScreen');
-        this.clearQuestionScreen();
-        this.addQuestionObject(this.add.rectangle(640, 360, 1120, 430, 16777215)).setStrokeStyle(4, 0);
-        this.addQuestionObject(this.add.text(640, 345, 'Most people are cooperative in some situations and competitive in others.', {
-            fontSize: '27px',
-            color: '#000000',
-            align: 'center',
-            wordWrap: { width: 900 },
-            lineSpacing: 6
-        }).setOrigin(0.5));
-        this.createNextButton(640, 605, 'Next', () => {
-            this.showCooperationCompetitionQuestion();
-        });
     }
     drawCooperationCompetitionPanel(x, y, cooperative) {
         const panel = this.add.rectangle(x, y, 500, 330, 16316664);
