@@ -32,7 +32,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'sufficiency',
-            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220_partial_rule_wording_20261220_responsibility_20261220_cooperation_recommendation_20261220',
+            gameVersion: 'sufficiency_english_gini_8_piece_v21_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205_feasibility_share_20261205_remote_wilderness_opening_20261211_person_instruction_20261220_instruction_centering_20261220_equal_people_tap_20261220_partial_rule_wording_20261220_responsibility_20261220_cooperation_recommendation_20261220_reliability_20261231',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -162,7 +162,11 @@ export default class Start extends Phaser.Scene {
             'You will make decisions about how the group distributes its food. Choose what you think is best for the group. Consider only the food shown.',
             'The baskets show what each person collected today, before any sharing.\n\nIf the group adopts a redistribution rule, everyone must follow it.'
         ];
-        this.showInstructionScreen();
+        this.initializeSurvivalBackupRelay();
+        this.installCompletionMarkerListener();
+        if (this.hasDifferentParticipantCompletion()) this.showPreviouslyCompletedParticipantScreen();
+        else if (this.hasConfirmedGameCompletion()) this.showAlreadyCompletedScreen();
+        else this.showInstructionScreen();
         this.installResponsiveOrientation();
     }
     installResponsiveOrientation() {
@@ -555,6 +559,192 @@ export default class Start extends Phaser.Scene {
         } catch (error) {
             return null;
         }
+    }
+    initializeSurvivalBackupRelay() {
+        this.survivalRelaySeq = 0;
+        this.survivalRelaySecret = null;
+        const qualtricsId = String(this.gameData.qualtricsId || '');
+        const storageKey = /^[A-Za-z0-9_-]{3,200}$/.test(qualtricsId)
+            ? `survivalBackupSecret:${qualtricsId}` : null;
+        let fragmentSecret = '';
+        try {
+            fragmentSecret = new URLSearchParams(window.location.hash.slice(1)).get('survivalBackup') || '';
+        } catch (error) {
+            console.warn('The survey backup link could not be read.');
+        }
+        if (/^[a-f0-9]{64}$/.test(fragmentSecret)) {
+            this.survivalRelaySecret = fragmentSecret;
+            let stored = false;
+            try {
+                if (storageKey) {
+                    window.sessionStorage.setItem(storageKey, fragmentSecret);
+                    stored = true;
+                }
+            } catch (error) {
+                // Keep the fragment as the recoverable source if storage is blocked.
+            }
+            if (stored) {
+                try {
+                    const cleanUrl = new URL(window.location.href);
+                    const fragment = new URLSearchParams(cleanUrl.hash.slice(1));
+                    fragment.delete('survivalBackup');
+                    cleanUrl.hash = fragment.toString();
+                    window.history.replaceState(window.history.state, '', cleanUrl.toString());
+                } catch (error) {
+                    // The fragment stays available for this tab if history cannot be updated.
+                }
+            }
+        } else if (storageKey) {
+            try {
+                const storedSecret = window.sessionStorage.getItem(storageKey) || '';
+                if (/^[a-f0-9]{64}$/.test(storedSecret)) this.survivalRelaySecret = storedSecret;
+            } catch (error) {
+                // The existing opener route remains available without session storage.
+            }
+        }
+    }
+    queueSurvivalBackupRelay(message) {
+        if (!this.survivalRelaySecret || !window.crypto?.subtle ||
+            typeof window.crypto.getRandomValues !== 'function' || typeof TextEncoder !== 'function') return Promise.resolve(false);
+        const state = String(message?.saveStatus || '');
+        const submission = String(message?.summary?.submissionId || '');
+        if (!['attempted', 'request_sent', 'request_failed', 'duplicate_response'].includes(state) ||
+            !/^[A-Za-z0-9_-]{3,200}$/.test(submission)) return Promise.resolve(false);
+        // Assign before any async work so the receiver can discard out-of-order writes.
+        const seq = Math.max(Date.now() * 1000, (this.survivalRelaySeq || 0) + 1);
+        this.survivalRelaySeq = seq;
+        let snapshot;
+        try { snapshot = JSON.stringify(message); }
+        catch (error) {
+            console.warn('The optional survey backup relay was unavailable.');
+            return Promise.resolve(false);
+        }
+        return this.publishSurvivalBackupRelay(snapshot, seq, state, submission).then(() => true).catch(() => {
+            console.warn('The optional survey backup relay was unavailable.');
+            return false;
+        });
+    }
+    waitForSurvivalBackupRelay() {
+        return new Promise(resolve => {
+            let finished = false;
+            const finish = () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(timer);
+                resolve();
+            };
+            // The primary save is already decided. Never trap a respondent if
+            // the optional relay stalls or the browser does not support it.
+            const timer = setTimeout(finish, 2500);
+            Promise.resolve(this.survivalLatestRelayPromise).then(finish, finish);
+        });
+    }
+    async publishSurvivalBackupRelay(snapshot, seq, state, submission) {
+        const secret = this.survivalRelaySecret;
+        if (!/^[a-f0-9]{64}$/.test(secret || '')) return;
+        const secretBytes = Uint8Array.from(secret.match(/../g), pair => parseInt(pair, 16));
+        const digest = await window.crypto.subtle.digest('SHA-256', secretBytes);
+        const id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        const tagDigest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(submission));
+        const tag = Array.from(new Uint8Array(tagDigest), byte => byte.toString(16).padStart(2, '0')).join('');
+        const key = await window.crypto.subtle.importKey('raw', secretBytes, {name: 'AES-GCM'}, false, ['encrypt']);
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const encrypted = await window.crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(snapshot));
+        const toBase64 = value => {
+            let binary = '';
+            for (const byte of new Uint8Array(value)) binary += String.fromCharCode(byte);
+            return window.btoa(binary);
+        };
+        const packet = {v: 1, iv: toBase64(iv), ciphertext: toBase64(encrypted)};
+        await window.fetch('https://script.google.com/macros/s/AKfycbzd6bRGpnjN0vrM1ZTUNd640ecyPM-wCAFYojwogNJbUJ-2qlbaqaUica4moWKokAF-/exec', {
+            method: 'POST', mode: 'no-cors', credentials: 'omit', cache: 'no-store', keepalive: true,
+            headers: {'Content-Type': 'text/plain;charset=utf-8'},
+            body: JSON.stringify({type: 'survival_backup_relay', id, seq, state, tag, packet})
+        });
+    }
+    completionMarkerKey() {
+        const id = String(this.gameData.qualtricsId || '');
+        return /^[A-Za-z0-9_-]{3,200}$/.test(id) ? `survivalCompletedResponse:${id}` : null;
+    }
+    participantCompletionKey() {
+        const gameId = String(this.gameData.gameId || '');
+        const responseId = String(this.gameData.qualtricsId || '');
+        if (!/^[A-Za-z0-9_-]{3,200}$/.test(gameId) ||
+            !/^[A-Za-z0-9_-]{3,200}$/.test(responseId) || gameId === `game_${responseId}`) return null;
+        return `survivalCompletedParticipant:${gameId}`;
+    }
+    participantCompletionResponse() {
+        const key = this.participantCompletionKey();
+        try { return key ? String(window.localStorage.getItem(key) || '') : ''; }
+        catch (error) { return ''; }
+    }
+    hasDifferentParticipantCompletion() {
+        const previous = this.participantCompletionResponse();
+        return /^[A-Za-z0-9_-]{3,200}$/.test(previous) &&
+            previous !== String(this.gameData.qualtricsId || '');
+    }
+    hasConfirmedGameCompletion() {
+        const key = this.completionMarkerKey();
+        const responseId = String(this.gameData.qualtricsId || '');
+        try {
+            return Boolean(key && window.localStorage.getItem(key) === '1') ||
+                Boolean(responseId && this.participantCompletionResponse() === responseId);
+        }
+        catch (error) { return false; }
+    }
+    rememberConfirmedGameCompletion() {
+        const key = this.completionMarkerKey();
+        const participantKey = this.participantCompletionKey();
+        try {
+            if (key) window.localStorage.setItem(key, '1');
+            if (participantKey) window.localStorage.setItem(participantKey, String(this.gameData.qualtricsId));
+        }
+        catch (error) { console.warn('A local completion marker could not be stored.'); }
+    }
+    rememberPriorParticipantCompletion() {
+        const key = this.participantCompletionKey();
+        try { if (key) window.localStorage.setItem(key, 'other-response'); }
+        catch (error) { console.warn('A local completion marker could not be stored.'); }
+    }
+    installCompletionMarkerListener() {
+        const key = this.completionMarkerKey();
+        const participantKey = this.participantCompletionKey();
+        if (!key && !participantKey) return;
+        const onStorage = event => {
+            if (event.key === key && event.newValue === '1' && !this.disableBackNavigation) {
+                this.showAlreadyCompletedScreen();
+            } else if (event.key === participantKey &&
+                /^[A-Za-z0-9_-]{3,200}$/.test(String(event.newValue || '')) && !this.disableBackNavigation) {
+                if (event.newValue === String(this.gameData.qualtricsId)) this.showAlreadyCompletedScreen();
+                else this.showPreviouslyCompletedParticipantScreen();
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        this.events.once('shutdown', () => window.removeEventListener('storage', onStorage));
+    }
+    showAlreadyCompletedScreen() {
+        this.showCompletedTaskNotice('You have already completed this task.\n\nPlease return to your survey to finish.');
+    }
+    showPreviouslyCompletedParticipantScreen() {
+        this.showCompletedTaskNotice('You have already completed this task.\n\nPlease contact the researcher for help.');
+    }
+    showCompletedTaskNotice(message) {
+        this.activeTimingScreen = null;
+        this.disableBackNavigation = true;
+        this.clearQuestionScreen();
+        this.clearGameObjects();
+        this.addQuestionObject(this.add.rectangle(640, 360, 1000, 500, 16777215).setStrokeStyle(4, 0));
+        this.addQuestionObject(this.add.text(640, 290, message, {
+                fontSize: '30px', color: '#000000', align: 'center',
+                wordWrap: {width: 850}, lineSpacing: 10
+            }).setOrigin(0.5));
+        this.createNextButton(640, 520, 'Return to survey', () => {
+            window.close();
+            this.addQuestionObject(this.add.text(640, 630,
+                'If this tab stays open, close it and return to the survey.', {
+                    fontSize: '22px', color: '#000000', align: 'center', wordWrap: {width: 850}
+                }).setOrigin(0.5));
+        }, 360);
     }
     assignSelfInterestPerson() {
         const people = ['Person A', 'Person B', 'Person C'];
@@ -3217,20 +3407,33 @@ export default class Start extends Phaser.Scene {
         if (omitted.length) summary.backupOmitted = omitted;
         return summary;
     }
-    notifyQualtricsComplete(saveStatus) {
-        if (!this.qualtricsParentOrigin || !window.opener || window.opener.closed) {
-            console.warn('The survey window is unavailable for the task backup message.');
-            return false;
-        }
-        window.opener.postMessage({
+    notifyQualtricsComplete(saveStatus, duplicateScope = null) {
+        const message = {
             type: 'survival-game-complete',
             gameId: this.gameData.gameId,
             qualtricsId: this.gameData.qualtricsId,
             saveStatus: saveStatus,
-            summary: this.buildQualtricsBackupSummary()
-        }, this.qualtricsParentOrigin);
-        this.gameData.completionMessageSent = true;
-        return true;
+            summary: saveStatus === 'duplicate_response'
+                ? {submissionId: this.gameData.submissionId} : this.buildQualtricsBackupSummary()
+        };
+        if (saveStatus === 'duplicate_response') message.duplicateScope = duplicateScope;
+        try { this.survivalLatestRelayPromise = this.queueSurvivalBackupRelay(message); }
+        catch (error) {
+            this.survivalLatestRelayPromise = Promise.resolve(false);
+            console.warn('The optional survey backup relay was unavailable.');
+        }
+        if (!this.qualtricsParentOrigin || !window.opener || window.opener.closed) {
+            console.warn('The survey window is unavailable for the task backup message.');
+            return false;
+        }
+        try {
+            window.opener.postMessage(message, this.qualtricsParentOrigin);
+            this.gameData.completionMessageSent = true;
+            return true;
+        } catch (error) {
+            console.warn('The task backup could not be sent to the survey window.');
+            return false;
+        }
     }
     createSubmissionId() {
         let randomPart = '';
@@ -3259,7 +3462,14 @@ export default class Start extends Phaser.Scene {
             const timer = setTimeout(() => finish(new Error('Save status timed out.')), 8000);
             window[callback] = result => {
                 if (!result || result.ok !== true) finish(new Error('Save status was unavailable.'));
-                else finish(null, result.saved === true);
+                else if (result.duplicate === true &&
+                    String(result.qualtricsId) === String(this.gameData.qualtricsId) &&
+                    ['response', 'participant'].includes(result.duplicateScope)) {
+                    const duplicate = new Error('This survey response already has a completed task.');
+                    duplicate.code = 'duplicate_response';
+                    duplicate.scope = result.duplicateScope;
+                    finish(duplicate);
+                } else finish(null, result.saved === true);
             };
             script.onerror = () => finish(new Error('Save status could not be checked.'));
             const params = new URLSearchParams({
@@ -3296,6 +3506,14 @@ export default class Start extends Phaser.Scene {
                     });
                     if (!response.ok) throw new Error(`Save server returned ${response.status}.`);
                     acknowledgement = await response.json();
+                    if (acknowledgement?.ok === false && acknowledgement.errorCode === 'duplicate_response' &&
+                        String(acknowledgement.qualtricsId) === String(this.gameData.qualtricsId) &&
+                        ['response', 'participant'].includes(acknowledgement.duplicateScope)) {
+                        const duplicate = new Error('This survey response already has a completed task.');
+                        duplicate.code = 'duplicate_response';
+                        duplicate.scope = acknowledgement.duplicateScope;
+                        throw duplicate;
+                    }
                 } finally {
                     clearTimeout(timeout);
                 }
@@ -3309,10 +3527,12 @@ export default class Start extends Phaser.Scene {
                 }
                 return 'response';
             } catch (error) {
+                if (error?.code === 'duplicate_response') throw error;
                 lastError = error;
                 try {
                     if (payloadDigest && await this.checkServerSaveStatus(url, payloadDigest)) return 'status';
                 } catch (statusError) {
+                    if (statusError?.code === 'duplicate_response') throw statusError;
                     console.warn('Could not check save status:', statusError);
                 }
             }
@@ -3320,6 +3540,14 @@ export default class Start extends Phaser.Scene {
         throw lastError || new Error('The task save could not be confirmed.');
     }
     showFinalGameScreen() {
+        if (this.hasDifferentParticipantCompletion()) {
+            this.showPreviouslyCompletedParticipantScreen();
+            return;
+        }
+        if (this.hasConfirmedGameCompletion()) {
+            this.showAlreadyCompletedScreen();
+            return;
+        }
         this.finishScreenTiming();
         this.disableBackNavigation = true;
         this.clearQuestionScreen();
@@ -3335,13 +3563,19 @@ export default class Start extends Phaser.Scene {
         }).setOrigin(0.5);
         this.addQuestionObject(statusText);
         let closeButtonShown = false;
+        let closeButton = null;
+        let closeText = null;
         const showCloseButton = () => {
-            if (closeButtonShown) return;
+            if (closeButtonShown) {
+                closeButton.setVisible(true).setInteractive({useHandCursor: true});
+                closeText.setVisible(true).setInteractive({useHandCursor: true});
+                return;
+            }
             closeButtonShown = true;
-            const closeButton = this.add.rectangle(640, 540, 360, 65, 0);
+            closeButton = this.add.rectangle(640, 540, 360, 65, 0);
             closeButton.setInteractive({ useHandCursor: true });
             closeButton.setDepth(50);
-            const closeText = this.add.text(640, 540, 'Return to survey', {
+            closeText = this.add.text(640, 540, 'Return to survey', {
                 fontSize: '28px',
                 color: '#ffffff'
             }).setOrigin(0.5);
@@ -3350,6 +3584,10 @@ export default class Start extends Phaser.Scene {
             this.addQuestionObject(closeButton);
             this.addQuestionObject(closeText);
             const closeGameTab = () => {
+                if (this.gameData.saveStatus !== 'request_sent') {
+                    statusText.setText('Please keep this task tab open.\nSwitch back to the survey and contact the researcher.\nYou can return here and select Try again.');
+                    return;
+                }
                 window.close();
                 this.addQuestionObject(this.add.text(640, 630, 'If this tab stays open, close it and return to the survey.', {
                     fontSize: '22px',
@@ -3385,6 +3623,10 @@ export default class Start extends Phaser.Scene {
         const runSave = () => {
             if (saving) return;
             saving = true;
+            if (closeButtonShown) {
+                closeButton.disableInteractive().setVisible(false);
+                closeText.disableInteractive().setVisible(false);
+            }
             if (retryButton) {
                 retryButton.disableInteractive();
                 retryText.disableInteractive();
@@ -3399,6 +3641,7 @@ export default class Start extends Phaser.Scene {
                 this.gameData.saveStatus = 'request_sent';
                 this.gameData.saveAcknowledged = true;
                 this.gameData.saveConfirmationSource = source;
+                this.rememberConfirmedGameCompletion();
                 delete this.gameData.saveError;
                 if (this.gameData.sessionBackupStored) {
                     try {
@@ -3409,9 +3652,24 @@ export default class Start extends Phaser.Scene {
                     }
                 }
                 this.notifyQualtricsComplete('request_sent');
-                statusText.setText('Your answers have been saved.\nReturn to the survey to finish.');
-                showCloseButton();
+                statusText.setText('Your answers have been saved.\nPreparing to return to the survey.');
+                this.waitForSurvivalBackupRelay().then(() => {
+                    statusText.setText('Your answers have been saved.\nReturn to the survey to finish.');
+                    showCloseButton();
+                });
             }).catch(error => {
+                if (error?.code === 'duplicate_response') {
+                    // This run was not saved. Retract any provisional survey backup.
+                    this.notifyQualtricsComplete('duplicate_response', error.scope);
+                    statusText.setText('This task was already completed.\nPreparing to return to the survey.');
+                    if (error.scope === 'participant') this.rememberPriorParticipantCompletion();
+                    else this.rememberConfirmedGameCompletion();
+                    this.waitForSurvivalBackupRelay().then(() => {
+                        if (error.scope === 'participant') this.showPreviouslyCompletedParticipantScreen();
+                        else this.showAlreadyCompletedScreen();
+                    });
+                    return;
+                }
                 this.gameData.saveStatus = 'request_failed';
                 this.gameData.saveAcknowledged = false;
                 this.gameData.saveError = String(error);
@@ -3429,7 +3687,9 @@ export default class Start extends Phaser.Scene {
                 }
                 retryButton.setVisible(true).setInteractive({useHandCursor: true});
                 retryText.setVisible(true).setInteractive({useHandCursor: true});
-                showCloseButton();
+                this.waitForSurvivalBackupRelay().then(() => {
+                    if (this.gameData.saveStatus === 'request_failed') showCloseButton();
+                });
                 console.error('Survival task save could not be confirmed:', error);
             }).finally(() => { saving = false; });
         };
