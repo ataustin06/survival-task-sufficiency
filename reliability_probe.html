@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Synthetic Survival receiver check</title>
+<p id="result">Testing the synthetic receiver relay. No participant data are used.</p>
+<script>
+(async () => {
+  const endpoint = 'https://script.google.com/macros/s/AKfycbzd6bRGpnjN0vrM1ZTUNd640ecyPM-wCAFYojwogNJbUJ-2qlbaqaUica4moWKokAF-/exec';
+  const id = 'b'.repeat(64);
+  const seq = Date.now() * 1000;
+  const payload = {type:'survival_backup_relay', id, seq, state:'attempted', tag:'c'.repeat(64),
+    packet:{v:1,iv:'AQEBAQEBAQEBAQEB',ciphertext:'c3ludGhldGlj'}};
+  const result = document.getElementById('result');
+  try {
+    await fetch(endpoint,{method:'POST',mode:'no-cors',credentials:'omit',cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    const callback='survivalRelay_browserprobe';
+    const script=document.createElement('script');
+    const timer=setTimeout(()=>{result.textContent='Synthetic relay check timed out.';},12000);
+    window[callback]=data=>{
+      clearTimeout(timer);
+      result.textContent = data && data.ok && data.seq===seq && data.packet &&
+        data.packet.ciphertext===payload.packet.ciphertext
+        ? 'Synthetic relay check passed. No participant records were created.'
+        : 'Synthetic relay check did not match.';
+      script.remove(); delete window[callback];
+    };
+    script.onerror=()=>{clearTimeout(timer);result.textContent='Synthetic relay could not be loaded.';};
+    script.src=endpoint+'?'+new URLSearchParams({action:'relay',id,callback});
+    document.head.appendChild(script);
+  } catch (error) { result.textContent='Synthetic relay request failed.'; }
+})();
+</script>
